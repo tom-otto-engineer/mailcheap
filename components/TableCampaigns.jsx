@@ -64,7 +64,7 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 									{stats.recipients ? formatNumber(stats.recipients) : <TextEmpty />}
 								</TableCell>
 								<TableCell className="hidden text-right tabular-nums md:table-cell">
-									{rates.opened === null ? <TextEmpty /> : formatRate(rates.opened, 1)}
+									{formatRate(stats.opened, stats.delivered || stats.sent) ?? <TextEmpty />}
 								</TableCell>
 								<TableCell className="hidden text-right tabular-nums md:table-cell">
 									{rates.clicked === null ? <TextEmpty /> : formatRate(rates.clicked, 1)}

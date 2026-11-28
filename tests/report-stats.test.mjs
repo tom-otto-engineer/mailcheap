@@ -119,14 +119,14 @@ test("an hour reads with its weekday in the viewer's timezone, with minutes only
 	assert.equal(formatWeekdayHour("2026-10-13T09:00:00Z", "Asia/Kolkata"), "Tue 2:30 PM");
 });
 
-test("open rate leaves out Apple Mail's automatic opens and click rate is click-to-open, like beehiiv", () => {
+test("open rate counts every open and click rate is click-to-open, over real openers", () => {
 	const startedAt = new Date("2026-11-25T08:00:00Z");
 	const campaign = { startedAt, realOpensCountedAt: startedAt, stats: { sent: 1000, delivered: 1000, opened: 400, realOpened: 160, clicked: 40 } };
 	const opens = toOpenStats(campaign);
 	assert.equal(opens.isReal, true);
 	assert.equal(opens.openers, 160);
 	assert.equal(opens.autoOpens, 240);
-	assert.deepEqual(toEngagementRates(opens), { opened: 0.16, clicked: 0.25, clickThrough: 0.04 });
+	assert.deepEqual(toEngagementRates(opens), { opened: 0.4, realOpened: 0.16, clicked: 0.25, clickThrough: 0.04 });
 });
 
 test("a send from before real opens were counted uses every open, and click rate is still over its openers", () => {
@@ -141,12 +141,12 @@ test("a send from before real opens were counted uses every open, and click rate
 	assert.equal(toEngagementRates({ sent: 10, delivered: 10, openers: 0, clicked: 0 }).clicked, null);
 });
 
-test("the comparison pools clickers over openers", () => {
-	const comparison = compareRates({ sent: 100, delivered: 100, openers: 20, clicked: 5 }, [
-		{ sent: 1000, delivered: 1000, openers: 200, clicked: 40 },
-		{ sent: 1000, delivered: 1000, openers: 200, clicked: 40 },
+test("the comparison pools every open, and clickers over real openers", () => {
+	const comparison = compareRates({ sent: 100, delivered: 100, opened: 40, openers: 20, clicked: 5 }, [
+		{ sent: 1000, delivered: 1000, opened: 400, openers: 200, clicked: 40 },
+		{ sent: 1000, delivered: 1000, opened: 400, openers: 200, clicked: 40 },
 	]);
-	assert.ok(Math.abs(comparison.average.opened - 0.2) < 1e-9);
+	assert.ok(Math.abs(comparison.average.opened - 0.4) < 1e-9);
 	assert.ok(Math.abs(comparison.average.clicked - 0.2) < 1e-9);
 	assert.ok(Math.abs(comparison.delta.clicked - 0.05) < 1e-9);
 });

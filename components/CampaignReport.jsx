@@ -339,14 +339,14 @@ function EmailResults({
 		},
 		{
 			label: "Opened",
-			value: formatShare(engagement.opened),
-			detail: opens.autoOpens ? `${formatNumber(opens.openers)} · ${formatNumber(opens.autoOpens)} Apple auto-opens left out` : formatNumber(opens.openers),
+			value: formatRate(stats.opened, reached),
+			detail: opens.autoOpens ? `${formatNumber(stats.opened)} · ${formatNumber(opens.autoOpens)} Apple auto-opens` : formatNumber(stats.opened),
 			change: toChange(comparison, "opened"),
 		},
 		{
 			label: "Clicked",
 			value: formatShare(engagement.clicked),
-			detail: `${formatNumber(stats.clicked)} of ${formatNumber(opens.openers)} openers`,
+			detail: `${formatNumber(stats.clicked)} of ${formatNumber(opens.openers)} ${opens.isReal ? "real openers" : "openers"}`,
 			change: toChange(comparison, "clicked"),
 		},
 		{
@@ -496,7 +496,7 @@ function CardOpens({ timeline, timeZone }) {
 }
 
 // Results by inbox provider, each with its share of the send.
-// Opened is real openers once the send tells Apple Mail's automatic opens apart, and clicked is click-to-open.
+// Clicked is click-to-open: over real openers once the send tells Apple Mail's automatic opens apart.
 function TableProviders({ providers, isReal }) {
 	const openersOf = (row) => (isReal ? row.realOpened : row.opened);
 	const total = providers.reduce((sum, { sent }) => sum + sent, 0);
@@ -540,7 +540,7 @@ function TableProviders({ providers, isReal }) {
 								</span>
 							</TableCell>
 							<TableCell className="text-right">{formatRate(row.delivered, row.sent) ?? <TextEmpty />}</TableCell>
-							<TableCell className="text-right max-sm:pr-4">{formatRate(openersOf(row), row.delivered) ?? <TextEmpty />}</TableCell>
+							<TableCell className="text-right max-sm:pr-4">{formatRate(row.opened, row.delivered) ?? <TextEmpty />}</TableCell>
 							<TableCell className="hidden text-right sm:table-cell">{formatRate(row.clicked, openersOf(row)) ?? <TextEmpty />}</TableCell>
 							<TableCell className="hidden text-right sm:table-cell">{formatQuietRate(row.bounced, row.sent, 2) ?? <TextEmpty />}</TableCell>
 							<TableCell className="hidden pr-4 text-right sm:table-cell">
