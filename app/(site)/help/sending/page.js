@@ -256,6 +256,12 @@ export default function SendingPage() {
 				images as it arrives, which counts as an open within seconds whether or not it&apos;s read, and some readers block images.
 			</p>
 			<p>
+				Opened and clicked are counted the way beehiiv counts them. Apple Mail opens every email it receives to load its images,
+				read or not, so those automatic opens are left out: Opened is the readers who really opened it, or clicked, over those it
+				reached, with how many Apple auto-opens were left out under it. Clicked is the click-to-open rate: readers who clicked a
+				link over those who really opened it. Issues sent before Ombak told Apple&apos;s opens apart count every open.
+			</p>
+			<p>
 				As an issue goes out, and for {formatCount(REFRESH_HOURS, "hour")} after, its page updates its numbers on its own every{" "}
 				{REFRESH_SECONDS} seconds while you&apos;re on it.
 			</p>
@@ -279,7 +285,7 @@ export default function SendingPage() {
 			<p>
 				Opened and clicked compare with the newsletter&apos;s last {COMPARED_ISSUES} issues: &ldquo;+4.2% vs avg&rdquo; when an
 				issue opened at 46.2% and they averaged 42%. Their average is all their opens or clicks over all the contacts they
-				reached, so a small send barely counts. The comparison shows once a send is {TIMELINE_HOURS / 24} days old, since its
+				reached, and all their clicks over all their opens, so a small send barely counts. The comparison shows once a send is {TIMELINE_HOURS / 24} days old, since its
 				opens keep coming until then.
 			</p>
 			<p>

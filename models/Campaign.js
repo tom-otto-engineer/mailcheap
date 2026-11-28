@@ -104,6 +104,8 @@ const campaignSchema = new mongoose.Schema(
 			// Refused by Gmail as likely unsolicited (models/Message.js refusedAt), still counted as sent.
 			refused: counter,
 			opened: counter,
+			// Opens without Apple Mail's automatic ones (models/Message.js realOpenedAt), counted from realOpensCountedAt.
+			realOpened: counter,
 			clicked: counter,
 			unsubscribed: counter,
 			failed: counter,
@@ -114,6 +116,8 @@ const campaignSchema = new mongoose.Schema(
 			clickers: counter,
 			countedAt: { type: Date },
 		},
+		// When its real opens (stats.realOpened) started counting: one that started sending earlier has none.
+		realOpensCountedAt: { type: Date },
 		// The list cleanup at this send: last-chance emails sent instead of the issue, and contacts made dormant.
 		lastChance: {
 			recipients: counter,

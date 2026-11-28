@@ -34,6 +34,8 @@ const messageSchema = new mongoose.Schema(
 		sentAt: Date,
 		deliveredAt: Date,
 		openedAt: Date,
+		// The first open that wasn't Apple Mail fetching its images on arrival, or the first click (lib/email-event-rules.js).
+		realOpenedAt: Date,
 		clickedAt: Date,
 		// The links its reader clicked, by lib/link-stats.js key, so each counts them once (models/CampaignLink.js).
 		clickedLinks: { type: [String], default: undefined },
