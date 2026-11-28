@@ -6,12 +6,13 @@ import { readOpenToken } from "@/lib/tracking";
 const PIXEL = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
 
 // The image always loads; the open is recorded after the response, so readers never wait on it.
-export async function GET(_request, { params }) {
+export async function GET(request, { params }) {
 	const messageId = readOpenToken((await params).token);
+	const userAgent = request.headers.get("user-agent") ?? "";
 	if (messageId) {
 		after(() =>
 			findTrackedMessage(messageId)
-				.then((message) => recordEngagement({ message, type: "Open" }))
+				.then((message) => recordEngagement({ message, type: "Open", userAgent }))
 				.catch((error) => console.error("[tracking] Open not recorded:", error))
 		);
 	}

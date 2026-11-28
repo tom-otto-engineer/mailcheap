@@ -37,7 +37,7 @@ import { PROVIDER_DOMAINS, PROVIDER_LABELS } from "@/lib/providers";
 import { describePublishTo, isOnWebsite, readPublishTo } from "@/lib/publish-to";
 import { renderEmail } from "@/lib/render-email";
 import { withEmailSections } from "@/lib/sections";
-import { REFRESH_SECONDS, TIMELINE_HOURS, findPeak, hoursToHalf, isRefreshing, reachedOf } from "@/lib/report-stats";
+import { REFRESH_SECONDS, TIMELINE_HOURS, findPeak, hoursToHalf, isRefreshing, hasRealOpens, reachedOf, toEngagementRates, toOpenStats } from "@/lib/report-stats";
 import { formatPaceTime } from "@/lib/send-spread";
 import { getIssueWebUrl } from "@/lib/sending-rules";
 import { OWNER_ROLE, hasRole } from "@/lib/team-rules";
@@ -329,14 +329,26 @@ function EmailResults({
 }) {
 	// Bounced is hard bounces only: the rest are on their way, or an inbox refused them for now, like a full mailbox.
 	const notDelivered = Math.max(0, stats.sent - stats.delivered - stats.bounced);
+	const opens = toOpenStats(campaign);
+	const engagement = toEngagementRates(opens);
 	const cards = [
 		{
 			label: "Delivered",
 			value: formatRate(stats.delivered, stats.sent),
 			detail: notDelivered > 0 ? `${formatNumber(stats.delivered)} · ${formatNumber(notDelivered)} not delivered` : formatNumber(stats.delivered),
 		},
-		{ label: "Opened", value: formatRate(stats.opened, reached), detail: formatNumber(stats.opened), change: toChange(comparison, "opened") },
-		{ label: "Clicked", value: formatRate(stats.clicked, reached), detail: formatNumber(stats.clicked), change: toChange(comparison, "clicked") },
+		{
+			label: "Opened",
+			value: formatRate(stats.opened, reached),
+			detail: opens.autoOpens ? `${formatNumber(stats.opened)} · ${formatNumber(opens.autoOpens)} Apple auto-opens` : formatNumber(stats.opened),
+			change: toChange(comparison, "opened"),
+		},
+		{
+			label: "Clicked",
+			value: formatShare(engagement.clicked),
+			detail: `${formatNumber(stats.clicked)} of ${formatNumber(opens.openers)} ${opens.isReal ? "real openers" : "openers"}`,
+			change: toChange(comparison, "clicked"),
+		},
 		{
 			label: "Bounced",
 			value: formatQuietRate(stats.bounced, stats.sent, 2),
@@ -383,7 +395,7 @@ function EmailResults({
 						</PanelTab>
 					)}
 					<PanelTab value="inboxes">
-						{providers.length > 0 ? <TableProviders providers={providers} /> : <TextPanelEmpty>No emails sent yet</TextPanelEmpty>}
+						{providers.length > 0 ? <TableProviders providers={providers} isReal={hasRealOpens(campaign)} /> : <TextPanelEmpty>No emails sent yet</TextPanelEmpty>}
 					</PanelTab>
 					{page && (
 						<PanelTab value="website">
@@ -484,7 +496,9 @@ function CardOpens({ timeline, timeZone }) {
 }
 
 // Results by inbox provider, each with its share of the send.
-function TableProviders({ providers }) {
+// Clicked is click-to-open: over real openers once the send tells Apple Mail's automatic opens apart.
+function TableProviders({ providers, isReal }) {
+	const openersOf = (row) => (isReal ? row.realOpened : row.opened);
 	const total = providers.reduce((sum, { sent }) => sum + sent, 0);
 
 	return (
@@ -527,7 +541,7 @@ function TableProviders({ providers }) {
 							</TableCell>
 							<TableCell className="text-right">{formatRate(row.delivered, row.sent) ?? <TextEmpty />}</TableCell>
 							<TableCell className="text-right max-sm:pr-4">{formatRate(row.opened, row.delivered) ?? <TextEmpty />}</TableCell>
-							<TableCell className="hidden text-right sm:table-cell">{formatRate(row.clicked, row.delivered) ?? <TextEmpty />}</TableCell>
+							<TableCell className="hidden text-right sm:table-cell">{formatRate(row.clicked, openersOf(row)) ?? <TextEmpty />}</TableCell>
 							<TableCell className="hidden text-right sm:table-cell">{formatQuietRate(row.bounced, row.sent, 2) ?? <TextEmpty />}</TableCell>
 							<TableCell className="hidden pr-4 text-right sm:table-cell">
 								{formatQuietRate(row.complained, row.sent, 3) ?? <TextEmpty />}
@@ -572,6 +586,11 @@ function toChange(comparison, key) {
 		isUp: text.startsWith("+"),
 		title: `Your last ${formatCount(comparison.issues, "issue")} averaged ${(comparison.average[key] * 100).toFixed(1)}%`,
 	};
+}
+
+// A fraction from toEngagementRates as formatRate writes it, or null without a base.
+function formatShare(rate) {
+	return rate === null ? null : formatRate(rate, 1);
 }
 
 // A rate with its decimals, or "0%" when nothing happened, so a quiet row stays quiet.
