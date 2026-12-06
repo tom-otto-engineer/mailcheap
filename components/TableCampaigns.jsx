@@ -13,6 +13,7 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { formatDate, formatNumber, formatRate, formatRelative } from "@/lib/format";
+import { toEngagementRates, toOpenStats } from "@/lib/report-stats";
 import { cn } from "@/lib/utils";
 
 const SCHEDULED_FORMAT = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
@@ -41,7 +42,7 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 					{campaigns.map((campaign) => {
 						const id = campaign._id.toString();
 						const { stats } = campaign;
-						const reached = stats.delivered || stats.sent;
+						const rates = toEngagementRates(toOpenStats(campaign));
 						const date = campaign.sentAt || campaign.startedAt;
 						return (
 							<TableRow key={id} className="relative">
@@ -63,10 +64,10 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 									{stats.recipients ? formatNumber(stats.recipients) : <TextEmpty />}
 								</TableCell>
 								<TableCell className="hidden text-right tabular-nums md:table-cell">
-									{formatRate(stats.opened, reached) ?? <TextEmpty />}
+									{formatRate(stats.opened, stats.delivered || stats.sent) ?? <TextEmpty />}
 								</TableCell>
 								<TableCell className="hidden text-right tabular-nums md:table-cell">
-									{formatRate(stats.clicked, reached) ?? <TextEmpty />}
+									{rates.clicked === null ? <TextEmpty /> : formatRate(rates.clicked, 1)}
 								</TableCell>
 								<TableCell
 									className={cn(

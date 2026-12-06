@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getTrackingPlan } from "../lib/email-event-rules.js";
+import { getTrackingPlan, isAppleAutoOpen } from "../lib/email-event-rules.js";
 import { buildRecipientEmail } from "../lib/sending-rules.js";
 import { addTracking, getClickUrl, getOpenUrl, isLikelyScanner, readClickToken, readOpenToken } from "../lib/tracking.js";
 
@@ -74,8 +74,19 @@ test("security scanners don't count as clicks", () => {
 
 test("tracked clicks also count as opens", () => {
 	const at = new Date("2026-10-06T10:05:00Z");
-	assert.deepEqual(getTrackingPlan("Open", at).firsts.map(({ field }) => field), ["openedAt"]);
+	const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+	assert.deepEqual(getTrackingPlan("Open", at, { userAgent: iphone }).firsts.map(({ field }) => field), ["openedAt", "realOpenedAt"]);
 	const click = getTrackingPlan("Click", at);
-	assert.deepEqual(click.firsts.map(({ field }) => field), ["openedAt", "clickedAt"]);
+	assert.deepEqual(click.firsts.map(({ field }) => field), ["openedAt", "realOpenedAt", "clickedAt"]);
 	assert.deepEqual(click.engagement, { lastOpenAt: at, lastClickAt: at });
+});
+
+test("Apple Mail's automatic opens count as opens, not real opens", () => {
+	const at = new Date("2026-10-06T10:05:00Z");
+	assert.equal(isAppleAutoOpen("Mozilla/5.0"), true);
+	assert.equal(isAppleAutoOpen("Mozilla/5.0 (Windows NT 5.1; rv:11.0) Gecko Firefox/11.0 (via ggpht.com GoogleImageProxy)"), false);
+	assert.equal(isAppleAutoOpen(undefined), false);
+	const plan = getTrackingPlan("Open", at, { userAgent: "Mozilla/5.0" });
+	assert.deepEqual(plan.firsts.map(({ field }) => field), ["openedAt"]);
+	assert.deepEqual(plan.engagement, { lastOpenAt: at });
 });
