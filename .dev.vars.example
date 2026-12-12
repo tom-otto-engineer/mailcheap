@@ -1,0 +1,5 @@
+# Local only: copy to .dev.vars for `npm run preview` (Cloudflare). Never commit real values.
+NEXTJS_ENV=development
+MONGODB_URI=
+BETTER_AUTH_SECRET=
+APP_URL=http://localhost:8787

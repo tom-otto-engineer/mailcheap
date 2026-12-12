@@ -1,0 +1,27 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "mailcheap",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+	"observability": { "enabled": true },
+	// Self reference, used by OpenNext for ISR revalidation.
+	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mailcheap" }],
+	"r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "mailcheap-next-cache" }],
+	"durable_objects": {
+		"bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+	"images": { "binding": "IMAGES" },
+	// Generic settings only: this repository is public. Account-specific values (SES_AWS_ACCOUNT_ID, SES_SNS_TOPIC_ARN, APP_URL),
+	// secrets (MONGODB_URI, BETTER_AUTH_SECRET, QStash keys...) and personal values
+	// (ADMIN_EMAILS) live in the Cloudflare dashboard; keep_vars stops deploys wiping them.
+	// Vercel BotID only runs on Vercel (next.config.mjs), so it is off here.
+	"keep_vars": true,
+	"vars": {
+		"EMAIL_PROVIDER": "ses",
+		"SES_REGION": "eu-west-2",
+		"MAX_NEWSLETTERS_PER_ACCOUNT": "20"
+	}
+}
