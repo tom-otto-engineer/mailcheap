@@ -43,6 +43,16 @@ const SITE_EXTENSIONS = Object.entries({
 const nextConfig = {
 	poweredByHeader: false,
 	turbopack: { resolveAlias: Object.fromEntries(SITE_EXTENSIONS) },
+	// Same aliases for webpack, which the Cloudflare build uses (see open-next.config.ts). Left off on Vercel,
+	// which builds with Turbopack.
+	...(process.env.VERCEL
+		? {}
+		: {
+				webpack(config) {
+					config.resolve.alias = { ...config.resolve.alias, ...Object.fromEntries(SITE_EXTENSIONS) };
+					return config;
+				},
+			}),
 	// Read from disk by its route, so the build can't see it's needed.
 	outputFileTracingIncludes: { "/embed/botid": ["./node_modules/botid/dist/client/core/index.mjs"] },
 	images: {
