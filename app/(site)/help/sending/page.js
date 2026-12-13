@@ -166,6 +166,16 @@ export default function SendingPage() {
 				</p>
 			)}
 
+			<h2 id="sponsors">Sponsors</h2>
+			<p>
+				To keep track of who sponsors which issue, open <LinkApp href="/campaigns/sponsors">Sponsors</LinkApp> at the top of
+				Campaigns. Admins add a sponsor with their name, the day of the issue, what they pay, whether they paid, the readers it runs
+				for (a tag, like a city, or everyone) and their link, and change its status or remove it from its row. Members and viewers
+				see the list. The overview shows what sponsors paid for the period&apos;s issues and what&apos;s coming up. An app that
+				sells sponsorships can send them with the API&apos;s save_sponsorship, again and again with its own ID for each. Sponsors
+				are for your records: put their mention in the issue yourself, in a box or with a button.
+			</p>
+
 			<h2 id="first-send">First sends in steps</h2>
 			<p>
 				The first time an issue goes to contacts who never got an email from you, usually right after an import, it goes to them in

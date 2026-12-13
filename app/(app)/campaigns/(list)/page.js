@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Send } from "lucide-react";
+import { CalendarDays, HandCoins, Send } from "lucide-react";
 import ButtonNewCampaign from "@/components/ButtonNewCampaign";
 import HeaderPage from "@/components/HeaderPage";
 import StateEmpty from "@/components/StateEmpty";
@@ -28,6 +28,12 @@ export default async function CampaignsPage() {
 					<Link href="/campaigns/calendar">
 						<CalendarDays data-icon="inline-start" />
 						Calendar
+					</Link>
+				</Button>
+				<Button asChild variant="outline" className="max-sm:hidden">
+					<Link href="/campaigns/sponsors">
+						<HandCoins data-icon="inline-start" />
+						Sponsors
 					</Link>
 				</Button>
 				<ButtonNewCampaign

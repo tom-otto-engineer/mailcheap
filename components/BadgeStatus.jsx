@@ -60,4 +60,7 @@ const STATUS_TONES = {
 	shutdown: "red",
 	deleting: "red",
 	blocked: "red",
+	paid: "green",
+	booked: "blue",
+	canceled: "gray",
 };
