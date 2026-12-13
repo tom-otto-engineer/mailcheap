@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Users } from "lucide-react";
 import ButtonsSegment from "@/components/ButtonsSegment";
@@ -11,6 +12,7 @@ import StateEmpty from "@/components/StateEmpty";
 import TableContacts, { NavPages } from "@/components/TableContacts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { scoped } from "@/lib/account-scope";
+import { CONTACT_COLUMNS_COOKIE, readContactColumns } from "@/lib/contact-columns";
 import { getFieldOptions } from "@/lib/contact-fields";
 import { LIST_STATUSES, hasContactFilters, readContactFilters, toFilterQuery, toListQuery } from "@/lib/contact-filters";
 import { CONTACTS_PAGE_SIZE, findContactsPage, listContactSources, listContactTags } from "@/lib/contacts";
@@ -27,7 +29,7 @@ export const metadata = { title: "Segment" };
 // One segment: who it picks and how they read next to the whole list, then its contacts with the list's search and
 // filters. Its newsletter opens with it, like a contact's.
 export default async function SegmentPage({ params, searchParams }) {
-	const [{ id }, query, view] = await Promise.all([params, searchParams, getSelectedNewsletter()]);
+	const [{ id }, query, view, cookieStore] = await Promise.all([params, searchParams, getSelectedNewsletter(), cookies()]);
 	if (!isObjectIdString(id)) notFound();
 	const { account } = view;
 	const segment = await findInNewsletters(view, Segment, id);
@@ -39,6 +41,7 @@ export default async function SegmentPage({ params, searchParams }) {
 	const filters = readContactFilters(query, LIST_STATUSES);
 	const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
 	const fields = getFieldOptions(account);
+	const columns = readContactColumns(cookieStore.get(CONTACT_COLUMNS_COOKIE)?.value, fields);
 	const conditions = compileSegment(segment);
 	const [{ contacts, counts, totalAll, total }, activity, list, tags, sources, campaigns] = await Promise.all([
 		findContactsPage(account, { newsletterId, page, segmentFilter: { $and: [conditions] }, ...toListQuery(filters) }),
@@ -114,7 +117,7 @@ export default async function SegmentPage({ params, searchParams }) {
 							counts={counts}
 							contacts={contacts.map(({ _id, status, tags: contactTags }) => ({ id: String(_id), status, tags: contactTags ?? [] }))}
 						>
-							<TableContacts contacts={contacts} fields={fields} />
+							<TableContacts contacts={contacts} fields={fields} columns={columns} />
 							<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} />
 						</ProviderContactSelection>
 					)}
