@@ -153,6 +153,12 @@ export default function SendingPage() {
 				alt="The send step's calendar and times under Schedule, starting at the time of the last issue."
 				caption="Scheduling an issue"
 			/>
+			<p>
+				To see what goes out when, open <LinkApp href="/campaigns/calendar">Calendar</LinkApp> at the top of Campaigns: a month of
+				the issues sent, sending and scheduled, each at its time in your timezone, with every one of your newsletters in its own
+				colour (a team member sees the newsletter they&apos;re on). Scheduled issues have a dashed edge. Click one to open it, and
+				the arrows to go to another month.
+			</p>
 			{isCloud() && (
 				<p>
 					Most issues go out at once. From a new domain, Gmail&apos;s readers can get the issue the next day.{" "}
