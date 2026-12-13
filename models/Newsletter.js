@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 import { contentReviewSchema } from "../lib/content-review-schema.js";
 import { SUMMARY_FREQUENCIES } from "../lib/summary.js";
@@ -179,4 +180,4 @@ newsletterSchema.plugin(accountScoped);
 newsletterSchema.index({ accountId: 1, createdAt: 1 });
 newsletterSchema.index({ archiveHost: 1 }, { unique: true, partialFilterExpression: { archiveHost: { $type: "string" } } });
 
-export default mongoose.models.Newsletter || mongoose.model("Newsletter", newsletterSchema);
+export default requestModel(mongoose.models.Newsletter || mongoose.model("Newsletter", newsletterSchema));

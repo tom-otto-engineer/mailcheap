@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 
 export const ATTENTION_KINDS = ["alert", "account", "campaign"];
 
@@ -22,4 +23,4 @@ const dismissalSchema = new mongoose.Schema(
 
 dismissalSchema.index({ kind: 1, targetId: 1 }, { unique: true });
 
-export default mongoose.models.AttentionDismissal || mongoose.model("AttentionDismissal", dismissalSchema);
+export default requestModel(mongoose.models.AttentionDismissal || mongoose.model("AttentionDismissal", dismissalSchema));

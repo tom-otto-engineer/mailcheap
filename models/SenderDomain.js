@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // A domain an account sends campaigns from, and how Gmail's readers are held back on it (lib/sender-warmup.js): Gmail
@@ -19,4 +20,4 @@ const senderDomainSchema = new mongoose.Schema(
 senderDomainSchema.plugin(accountScoped);
 senderDomainSchema.index({ accountId: 1, domain: 1 }, { unique: true });
 
-export default mongoose.models.SenderDomain || mongoose.model("SenderDomain", senderDomainSchema);
+export default requestModel(mongoose.models.SenderDomain || mongoose.model("SenderDomain", senderDomainSchema));

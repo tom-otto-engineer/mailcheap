@@ -153,12 +153,28 @@ export default function SendingPage() {
 				alt="The send step's calendar and times under Schedule, starting at the time of the last issue."
 				caption="Scheduling an issue"
 			/>
+			<p>
+				To see what goes out when, open <LinkApp href="/campaigns/calendar">Calendar</LinkApp> at the top of Campaigns: a month of
+				the issues sent, sending and scheduled, each at its time in your timezone, with every one of your newsletters in its own
+				colour (a team member sees the newsletter they&apos;re on). Scheduled issues have a dashed edge. Click one to open it, and
+				the arrows to go to another month.
+			</p>
 			{isCloud() && (
 				<p>
 					Most issues go out at once. From a new domain, Gmail&apos;s readers can get the issue the next day.{" "}
 					<Link href={getHelpHref("warm-up")}>Sending pace</Link>
 				</p>
 			)}
+
+			<h2 id="sponsors">Sponsors</h2>
+			<p>
+				To keep track of who sponsors which issue, open <LinkApp href="/campaigns/sponsors">Sponsors</LinkApp> at the top of
+				Campaigns. Admins add a sponsor with their name, the day of the issue, what they pay, whether they paid, the readers it runs
+				for (a tag, like a city, or everyone) and their link, and change its status or remove it from its row. Members and viewers
+				see the list. The overview shows what sponsors paid for the period&apos;s issues and what&apos;s coming up. An app that
+				sells sponsorships can send them with the API&apos;s save_sponsorship, again and again with its own ID for each. Sponsors
+				are for your records: put their mention in the issue yourself, in a box or with a button.
+			</p>
 
 			<h2 id="first-send">First sends in steps</h2>
 			<p>

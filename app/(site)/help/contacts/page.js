@@ -4,6 +4,7 @@ import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import { TRIAL_CONTACTS } from "@/lib/actions/contacts";
 import { isCloud } from "@/lib/config";
+import { MAX_CONTACT_COLUMNS } from "@/lib/contact-columns";
 import { MAX_CONTACT_FIELDS, MAX_TAGS, MAX_TAG_LENGTH } from "@/lib/contact-fields";
 import { isSpamListEnabled } from "@/lib/domain-reputation";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
@@ -90,6 +91,11 @@ export default function ContactsPage() {
 				alt="The Contacts page: a search and filters for status, signup date, source and tag, then each contact with a box to tick, their tags, status, opens and clicks."
 				caption="The Contacts page"
 			/>
+			<p>
+				To see more about each contact in the list, open <strong>Columns</strong> at the top right of the list and tick up to{" "}
+				{MAX_CONTACT_COLUMNS}: Source, where they signed up, and any of <a href="#details">your own fields</a>, like a Tier or a
+				Company field. The columns show on wide screens, in segments&apos; lists too, and this browser keeps them for next time.
+			</p>
 
 			<h2 id="select">Selecting contacts</h2>
 			<p>
@@ -315,8 +321,9 @@ export default function ContactsPage() {
 			<p>
 				For contacts you pick one by one, <a href="#select">select them</a> and click New segment in the bar. Conditions can be
 				on opens and clicks, issues missed in a row, the number of emails opened, the signup date, where they signed
-				up (your website&apos;s signup form, the form on your own site, an import, by hand or the API), the email address, a tag,
-				whether they have a first name, and your own fields, {MAX_SEGMENT_CONDITIONS} at most. A segment matches all of its
+				up (your website&apos;s signup form, the form on your own site, an import, by hand or the API), the UTM source, medium
+				and campaign of the page they signed up on, their click rate (clicks of the emails they opened), the email address, a
+				tag, whether they have a first name, and your own fields, {MAX_SEGMENT_CONDITIONS} at most. A segment matches all of its
 				conditions, or any of them. In the send step, pick one to send an issue to its contacts only.{" "}
 				<Link href={getHelpHref("sending", "who")}>Who gets it</Link> In the editor, pick one to show a part of an issue to its
 				contacts only. <Link href={getHelpHref("writing", "sections")}>Sections for some readers</Link>

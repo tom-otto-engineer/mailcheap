@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // An address an import left out (lib/contact-import.js), with the reason, so its account sees who and can bring back
@@ -23,4 +24,4 @@ leftOutContactSchema.index({ accountId: 1, importId: 1, email: 1 }, { unique: tr
 leftOutContactSchema.index({ accountId: 1, importId: 1, canBringBack: -1, email: 1 });
 leftOutContactSchema.index({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 });
 
-export default mongoose.models.LeftOutContact || mongoose.model("LeftOutContact", leftOutContactSchema);
+export default requestModel(mongoose.models.LeftOutContact || mongoose.model("LeftOutContact", leftOutContactSchema));

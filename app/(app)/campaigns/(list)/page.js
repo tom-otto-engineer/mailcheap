@@ -1,9 +1,11 @@
-import { Send } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, HandCoins, Send } from "lucide-react";
 import ButtonNewCampaign from "@/components/ButtonNewCampaign";
 import HeaderPage from "@/components/HeaderPage";
 import StateEmpty from "@/components/StateEmpty";
 import TableCampaigns, { isPublishedOnWebOnly } from "@/components/TableCampaigns";
 import ThumbnailCampaign from "@/components/ThumbnailCampaign";
+import { Button } from "@/components/ui/button";
 import { getIssuePageUrl } from "@/lib/archive-data";
 import { listNewsletterCampaigns } from "@/lib/campaign-queries";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
@@ -22,6 +24,18 @@ export default async function CampaignsPage() {
 	return (
 		<>
 			<HeaderPage title="Campaigns">
+				<Button asChild variant="outline">
+					<Link href="/campaigns/calendar">
+						<CalendarDays data-icon="inline-start" />
+						Calendar
+					</Link>
+				</Button>
+				<Button asChild variant="outline" className="max-sm:hidden">
+					<Link href="/campaigns/sponsors">
+						<HandCoins data-icon="inline-start" />
+						Sponsors
+					</Link>
+				</Button>
 				<ButtonNewCampaign
 					newsletterId={selected ? String(selected._id) : null}
 					campaigns={campaigns.map((campaign) => toCopyOption(campaign, selected))}

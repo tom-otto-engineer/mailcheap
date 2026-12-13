@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 import { contentReviewSchema } from "../lib/content-review-schema.js";
 import { PUBLISH_TARGETS } from "../lib/publish-to.js";
@@ -143,4 +144,4 @@ campaignSchema.index(
 	{ unique: true, partialFilterExpression: { archiveSlug: { $type: "string" } } }
 );
 
-export default mongoose.models.Campaign || mongoose.model("Campaign", campaignSchema);
+export default requestModel(mongoose.models.Campaign || mongoose.model("Campaign", campaignSchema));

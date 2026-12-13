@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // held: a first send's never-mailed contacts past the first slice, queued once that slice checks out. skipped: a
@@ -77,4 +78,4 @@ messageSchema.index({ accountId: 1, sentAt: -1 });
 // The addresses outside the team an account's tests reached in the last day (lib/test-recipients.js).
 messageSchema.index({ accountId: 1, createdAt: -1 }, { partialFilterExpression: { kind: "test" } });
 
-export default mongoose.models.Message || mongoose.model("Message", messageSchema);
+export default requestModel(mongoose.models.Message || mongoose.model("Message", messageSchema));

@@ -1,7 +1,10 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "mailcheap",
+	// Workers Builds deploys this to https://mailcheap.launchllama.workers.dev (test address until the domain switch)
 	"main": ".open-next/worker.js",
+	// Minified, the Worker parses in about two thirds of the time: unminified it came close to Cloudflare's startup CPU limit (10021).
+	"minify": true,
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

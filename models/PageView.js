@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // The views an issue's page on its newsletter's website got in one hour, counted like Campaign.webViews, once per
@@ -14,4 +15,4 @@ pageViewSchema.plugin(accountScoped);
 // A view upserts its hour by these, and a report reads a campaign's hours by the first two.
 pageViewSchema.index({ accountId: 1, campaignId: 1, hour: 1 }, { unique: true });
 
-export default mongoose.models.PageView || mongoose.model("PageView", pageViewSchema);
+export default requestModel(mongoose.models.PageView || mongoose.model("PageView", pageViewSchema));

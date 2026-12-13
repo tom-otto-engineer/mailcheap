@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 const counter = { type: Number, default: 0 };
@@ -60,4 +61,4 @@ contactImportSchema.index({ accountId: 1, newsletterId: 1, createdAt: -1 });
 // The hourly look for imports nobody looked at (lib/import-jobs.js mendStalledImports).
 contactImportSchema.index({ updatedAt: 1 }, { partialFilterExpression: { status: "processing" } });
 
-export default mongoose.models.ContactImport || mongoose.model("ContactImport", contactImportSchema);
+export default requestModel(mongoose.models.ContactImport || mongoose.model("ContactImport", contactImportSchema));

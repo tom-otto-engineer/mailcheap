@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // Per account: an address that bounced or complained is never emailed again from any of its newsletters.
@@ -16,4 +17,4 @@ suppressionSchema.plugin(accountScoped);
 suppressionSchema.index({ accountId: 1, email: 1 }, { unique: true });
 suppressionSchema.index({ accountId: 1, createdAt: -1 });
 
-export default mongoose.models.Suppression || mongoose.model("Suppression", suppressionSchema);
+export default requestModel(mongoose.models.Suppression || mongoose.model("Suppression", suppressionSchema));

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // A piece of an import waiting for the background job (lib/import-jobs.js): its rows as the caller sent them, checked
@@ -19,4 +20,4 @@ importChunkSchema.plugin(accountScoped);
 importChunkSchema.index({ importId: 1, index: 1 }, { unique: true });
 importChunkSchema.index({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 });
 
-export default mongoose.models.ImportChunk || mongoose.model("ImportChunk", importChunkSchema);
+export default requestModel(mongoose.models.ImportChunk || mongoose.model("ImportChunk", importChunkSchema));

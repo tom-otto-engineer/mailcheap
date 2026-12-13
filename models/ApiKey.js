@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 export const API_KEY_LEVELS = ["full", "signups"];
@@ -21,4 +22,4 @@ const apiKeySchema = new mongoose.Schema(
 apiKeySchema.plugin(accountScoped);
 apiKeySchema.index({ accountId: 1, createdAt: -1 });
 
-export default mongoose.models.ApiKey || mongoose.model("ApiKey", apiKeySchema);
+export default requestModel(mongoose.models.ApiKey || mongoose.model("ApiKey", apiKeySchema));

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // What stays of a contact deleted after it unsubscribed, bounced or complained (lib/contacts.js): its email as a keyed
@@ -16,4 +17,4 @@ deletedContactSchema.plugin(accountScoped);
 // The upsert's whole filter, so MongoDB retries two deletes of the same contact instead of failing one.
 deletedContactSchema.index({ accountId: 1, newsletterId: 1, emailHash: 1 }, { unique: true });
 
-export default mongoose.models.DeletedContact || mongoose.model("DeletedContact", deletedContactSchema);
+export default requestModel(mongoose.models.DeletedContact || mongoose.model("DeletedContact", deletedContactSchema));

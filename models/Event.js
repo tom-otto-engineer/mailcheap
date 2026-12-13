@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 const eventSchema = new mongoose.Schema(
@@ -22,4 +23,4 @@ eventSchema.index({ campaignId: 1, type: 1 });
 eventSchema.index({ accountId: 1, occurredAt: -1 });
 eventSchema.index({ providerEventId: 1 }, { unique: true, partialFilterExpression: { providerEventId: { $type: "string" } } });
 
-export default mongoose.models.Event || mongoose.model("Event", eventSchema);
+export default requestModel(mongoose.models.Event || mongoose.model("Event", eventSchema));

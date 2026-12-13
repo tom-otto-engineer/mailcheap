@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 
 // The Google account that lets the server read Google Postmaster Tools (lib/postmaster.js): one document, _id
 // "postmaster". Google shows the refresh token once; it's stored AES-256-GCM encrypted (lib/credentials.js), left out of
@@ -41,4 +42,4 @@ const postmasterConnectionSchema = new mongoose.Schema(
 	{ timestamps: true }
 );
 
-export default mongoose.models.PostmasterConnection || mongoose.model("PostmasterConnection", postmasterConnectionSchema);
+export default requestModel(mongoose.models.PostmasterConnection || mongoose.model("PostmasterConnection", postmasterConnectionSchema));

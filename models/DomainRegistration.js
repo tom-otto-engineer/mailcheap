@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 
 // When a sending domain was registered, as its registry's RDAP record says (lib/domain-age.js), shared by every account:
 // none when no registry said, asked again from recheckAt.
@@ -12,4 +13,4 @@ const domainRegistrationSchema = new mongoose.Schema(
 	{ timestamps: true }
 );
 
-export default mongoose.models.DomainRegistration || mongoose.model("DomainRegistration", domainRegistrationSchema);
+export default requestModel(mongoose.models.DomainRegistration || mongoose.model("DomainRegistration", domainRegistrationSchema));

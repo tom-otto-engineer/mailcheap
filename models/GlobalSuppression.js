@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 
 // The never-email list every account shares (lib/global-suppressions.js): addresses an email provider said don't exist,
 // and spam traps. An address is only ever its keyed hash, and nothing names the account or the newsletter it came from.
@@ -18,4 +19,4 @@ globalSuppressionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 // The admin page's counts.
 globalSuppressionSchema.index({ reason: 1, expiresAt: 1 });
 
-export default mongoose.models.GlobalSuppression || mongoose.model("GlobalSuppression", globalSuppressionSchema);
+export default requestModel(mongoose.models.GlobalSuppression || mongoose.model("GlobalSuppression", globalSuppressionSchema));

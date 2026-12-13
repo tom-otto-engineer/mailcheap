@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // Who writes a newsletter's issues (Campaign.authorId): the name and picture their emails and pages show, where they
@@ -20,4 +21,4 @@ const authorSchema = new mongoose.Schema(
 authorSchema.plugin(accountScoped);
 authorSchema.index({ accountId: 1, newsletterId: 1, createdAt: 1 });
 
-export default mongoose.models.Author || mongoose.model("Author", authorSchema);
+export default requestModel(mongoose.models.Author || mongoose.model("Author", authorSchema));

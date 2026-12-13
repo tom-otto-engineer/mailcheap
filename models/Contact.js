@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 import { AUDIENCE_SORT } from "../lib/audience.js";
 
@@ -13,6 +14,20 @@ const contactSchema = new mongoose.Schema(
 		source: { type: String, trim: true },
 		// Signed up with the form on the owner's site (source "embed"): that site's host, as the browser named it.
 		sourceDomain: { type: String, trim: true },
+		// Where they first signed up from (lib/signup-details.js): UTM tags lowercase, the referring page and the signup page.
+		signup: {
+			type: {
+				_id: false,
+				utmSource: { type: String },
+				utmMedium: { type: String },
+				utmCampaign: { type: String },
+				utmContent: { type: String },
+				utmTerm: { type: String },
+				referrer: { type: String },
+				landingPage: { type: String },
+			},
+			default: undefined,
+		},
 		// Where the person was, as a two-letter code (lib/countries.js): from the signup that added them, their confirmation, or
 		// else their first click in an email.
 		country: { type: String },
@@ -100,9 +115,11 @@ contactSchema.index({ newsletterId: 1, status: 1, ...AUDIENCE_SORT });
 contactSchema.index({ newsletterId: 1, tags: 1, subscribedAt: -1, _id: -1 });
 // The same for a source, and the newsletter's sources.
 contactSchema.index({ newsletterId: 1, source: 1, subscribedAt: -1, _id: -1 });
+// The sources report and segments on a signup's UTM source.
+contactSchema.index({ newsletterId: 1, "signup.utmSource": 1, subscribedAt: -1 }, { partialFilterExpression: { "signup.utmSource": { $exists: true } } });
 // The list cleanup totals in newsletter settings.
 contactSchema.index({ newsletterId: 1, lastChanceAt: 1 }, { partialFilterExpression: { lastChanceAt: { $exists: true } } });
 // An admin taking an address off the never-email list finds the contacts it stopped, in every account.
 contactSchema.index({ email: 1 }, { partialFilterExpression: { undeliverableAt: { $exists: true } } });
 
-export default mongoose.models.Contact || mongoose.model("Contact", contactSchema);
+export default requestModel(mongoose.models.Contact || mongoose.model("Contact", contactSchema));
