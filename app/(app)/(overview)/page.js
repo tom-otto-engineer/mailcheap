@@ -28,6 +28,7 @@ import { formatNumber, formatSigned } from "@/lib/format";
 import { ADD_NEWSLETTER_PATH } from "@/lib/newsletters";
 import { getEmailStats, getSends, getSubscriberHistory } from "@/lib/overview-data";
 import { getIssuesByDay, getLastIssue, getSignupSources } from "@/lib/overview-more";
+import { findSponsorships, formatMoney, totalSponsorships } from "@/lib/sponsorships";
 import { buildSendBars, getBarUnit, getPeriodPoints, readPeriod } from "@/lib/overview-series";
 import { getAccountPlan } from "@/lib/plans";
 import { getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
@@ -110,6 +111,10 @@ export default async function OverviewPage({ searchParams }) {
 								<SectionLastIssue accountId={accountId} newsletterId={selected._id} timeZone={timeZone} />
 							</Suspense>
 						</Section>
+
+						<Suspense key={`earnings-${selectedId}`} fallback={null}>
+							<SectionEarnings account={account} newsletterId={selected._id} timeZone={timeZone} period={period} points={points} />
+						</Suspense>
 
 						<Section aria-label="Where subscribers came from" stagger={3}>
 							<div className={fades}>
@@ -228,6 +233,36 @@ async function CardSends({ accountId, newsletterId, timeZone, period, points }) 
 async function SectionLastIssue({ accountId, newsletterId, timeZone }) {
 	const issue = await getLastIssue({ accountId, newsletterId });
 	return issue ? <CardLastIssue issue={issue} timeZone={timeZone} /> : null;
+}
+
+// What sponsors paid for the period's issues, and what's booked from today, when the newsletter has sponsors.
+async function SectionEarnings({ account, newsletterId, timeZone, period, points }) {
+	const since = periodStart(points, timeZone);
+	const [inPeriod, ahead] = await Promise.all([
+		findSponsorships(account, newsletterId, { since, until: points.end }),
+		findSponsorships(account, newsletterId, { since: new Date() }),
+	]);
+	if (inPeriod.length === 0 && ahead.length === 0) return null;
+	const earned = Object.entries(totalSponsorships(inPeriod));
+	const booked = Object.entries(totalSponsorships(ahead));
+	return (
+		<Section title="Sponsors" href="/campaigns/sponsors" stagger={3}>
+			<dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border/60 shadow-border animate-fade-in">
+				<div className="flex flex-col gap-1 bg-card px-5 py-4">
+					<dt className="text-xs text-muted-foreground">Earned in the last {period.span}</dt>
+					<dd className="text-lg font-semibold tracking-tight tabular-nums">
+						{earned.length ? earned.map(([currency, { paid }]) => formatMoney(paid, currency)).join(" + ") : formatMoney(0)}
+					</dd>
+				</div>
+				<div className="flex flex-col gap-1 bg-card px-5 py-4">
+					<dt className="text-xs text-muted-foreground">Coming up</dt>
+					<dd className="text-lg font-semibold tracking-tight tabular-nums">
+						{booked.length ? booked.map(([currency, { paid, booked: due }]) => formatMoney(paid + due, currency)).join(" + ") : formatMoney(0)}
+					</dd>
+				</div>
+			</dl>
+		</Section>
+	);
 }
 
 async function SectionSources({ accountId, newsletterId, timeZone, period, points }) {
