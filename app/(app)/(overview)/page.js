@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ChevronRight, Newspaper, Plus } from "lucide-react";
 import BannerUsage from "@/components/BannerUsage";
 import ButtonPeriod from "@/components/ButtonPeriod";
+import CardLastIssue from "@/components/CardLastIssue";
+import CardSignupSources from "@/components/CardSignupSources";
 import CardUsage from "@/components/CardUsage";
 import ChartSends from "@/components/ChartSends";
 import ChartSubscribers from "@/components/ChartSubscribers";
@@ -16,20 +18,23 @@ import SkeletonCampaigns from "@/components/SkeletonCampaigns";
 import { SkeletonSends, SkeletonStats, SkeletonSubscribers } from "@/components/SkeletonOverview";
 import StateEmpty from "@/components/StateEmpty";
 import TableCampaigns from "@/components/TableCampaigns";
+import TableSubscriberDays from "@/components/TableSubscriberDays";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { hasActiveSubscription } from "@/lib/account-state";
 import { listNewsletterCampaigns } from "@/lib/campaign-queries";
 import { getSharedDomain } from "@/lib/config";
 import { formatNumber, formatSigned } from "@/lib/format";
 import { ADD_NEWSLETTER_PATH } from "@/lib/newsletters";
 import { getEmailStats, getSends, getSubscriberHistory } from "@/lib/overview-data";
+import { getIssuesByDay, getLastIssue, getSignupSources } from "@/lib/overview-more";
 import { buildSendBars, getBarUnit, getPeriodPoints, readPeriod } from "@/lib/overview-series";
 import { getAccountPlan } from "@/lib/plans";
 import { getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
 import { findAccountDomains } from "@/lib/sender";
 import { getOwnDomainNudge, isOwnDomainNudgeShown } from "@/lib/sender-rules";
 import { OWNER_ROLE } from "@/lib/team-rules";
-import { TIME_ZONE_COOKIE, resolveTimeZone, timeZoneLabel, toDateKey } from "@/lib/time-zone";
+import { TIME_ZONE_COOKIE, resolveTimeZone, startOfDateKey, timeZoneLabel, toDateKey } from "@/lib/time-zone";
 import { getUsage, hasWelcomeEmailsOn } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +104,30 @@ export default async function OverviewPage({ searchParams }) {
 								</Suspense>
 							</div>
 						</Section>
+
+						<Section aria-label="Last issue" stagger={3}>
+							<Suspense key={`last-issue-${selectedId}`} fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+								<SectionLastIssue accountId={accountId} newsletterId={selected._id} timeZone={timeZone} />
+							</Suspense>
+						</Section>
+
+						<Section aria-label="Where subscribers came from" stagger={3}>
+							<div className={fades}>
+								<Suspense key={`sources-${selectedId}`} fallback={<Skeleton className="h-56 w-full rounded-2xl" />}>
+									<SectionSources accountId={accountId} newsletterId={selected._id} timeZone={timeZone} period={period} points={points} />
+								</Suspense>
+							</div>
+						</Section>
+
+						{points.unit === "day" && (
+							<Section title="Day by day" stagger={3}>
+								<div className={fades}>
+									<Suspense key={`days-${selectedId}`} fallback={<Skeleton className="h-80 w-full rounded-xl" />}>
+										<SectionDays accountId={accountId} newsletterId={selected._id} timeZone={timeZone} points={points} />
+									</Suspense>
+								</div>
+							</Section>
+						)}
 
 						<Section title="Campaigns" href="/campaigns" stagger={3}>
 							<Suspense key={`campaigns-${selectedId}`} fallback={<SkeletonCampaigns rows={5} />}>
@@ -194,6 +223,31 @@ async function CardSends({ accountId, newsletterId, timeZone, period, points }) 
 			<ChartSends bars={buildSendBars(points, counts)} unit={unit} isLive={!period.from} />
 		</div>
 	);
+}
+
+async function SectionLastIssue({ accountId, newsletterId, timeZone }) {
+	const issue = await getLastIssue({ accountId, newsletterId });
+	return issue ? <CardLastIssue issue={issue} timeZone={timeZone} /> : null;
+}
+
+async function SectionSources({ accountId, newsletterId, timeZone, period, points }) {
+	const { sources, utmSources } = await getSignupSources({ accountId, newsletterId, since: periodStart(points, timeZone), until: points.end });
+	return <CardSignupSources sources={sources} utmSources={utmSources} span={period.span} />;
+}
+
+// The current period's days, newest first: the subscribers chart's numbers, which come from the same query.
+async function SectionDays({ accountId, newsletterId, timeZone, points }) {
+	const [history, issues] = await Promise.all([
+		getSubscriberHistory({ accountId, newsletterId, timeZone, points }),
+		getIssuesByDay({ accountId, newsletterId, since: periodStart(points, timeZone), until: points.end, timeZone }),
+	]);
+	return <TableSubscriberDays days={history.current} issues={issues} />;
+}
+
+// When the current period starts: its first day's start, or for hours, as many hours before its end.
+function periodStart(points, timeZone) {
+	if (points.unit === "day") return startOfDateKey(points.current[0], timeZone);
+	return new Date(points.end.getTime() - points.current.length * 60 * 60 * 1000);
 }
 
 async function TableRecentCampaigns({ account, newsletter }) {

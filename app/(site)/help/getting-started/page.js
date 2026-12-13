@@ -119,7 +119,10 @@ export default function GettingStartedPage() {
 				Below, a chart shows the issues and welcome emails sent over the same period, in front of the period before&apos;s, in your
 				timezone: a bar for each hour over {BAR_DAYS.hour} days or less, each day up to {BAR_DAYS.day} days, each week up to{" "}
 				{BAR_DAYS.week} days, and each month over longer periods. Over the last 24 hours, Now marks the hour you&apos;re in. Then come
-				your latest campaigns.
+				the last issue sent by email, with its open and click-to-open rates next to the average of the issues before it, where the
+				period&apos;s signups came from (each source with how many of them are still active, and their UTM sources when the
+				signup form or the API recorded one), and, for periods of days, a table of each day: who subscribed, who left, the
+				change, the subscribers at the day&apos;s end and the issue it sent. Then come your latest campaigns.
 				{isCloud() && " With a plan, the overview ends on how much of your plan you've used this month."} The API and AI assistants
 				get the same numbers, for any of these periods.
 			</p>
