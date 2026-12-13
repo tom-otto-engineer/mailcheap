@@ -45,6 +45,7 @@ const PUBLIC_PATHS = [
 	/^\/embed\/[^/]+(\/done)?$/,
 	/^\/api\/embed\/[^/]+$/,
 	/^\/api\/v1\//,
+	/^\/api\/v2\/publications\/[^/]+\/subscriptions$/,
 	/^\/api\/webhooks\//,
 	/^\/api\/jobs\//,
 	/^\/api\/cron\//,

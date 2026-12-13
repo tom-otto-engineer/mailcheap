@@ -51,6 +51,14 @@ export default function ApiAndAiPage() {
 				An account has up to {MAX_ACTIVE_API_KEYS} active keys. Revoking one stops it at once, for good. The{" "}
 				<Link href="/docs/authentication">authentication page</Link> lists the rate limits.
 			</p>
+			<h2 id="beehiiv">Moving signups from beehiiv</h2>
+			<p>
+				A site that adds subscribers with beehiiv&apos;s API keeps working when it posts to{" "}
+				<code>/api/v2/publications/&lt;id&gt;/subscriptions</code> on Ombak with an Ombak key instead: change the host and the
+				key. With beehiiv&apos;s publication ID, contacts go to your first newsletter; with an Ombak newsletter&apos;s ID or slug,
+				to that one. Its UTM tags, referring site and custom fields that match your own fields come along, and the answer has
+				beehiiv&apos;s shape.
+			</p>
 		</ArticleHelp>
 	);
 }

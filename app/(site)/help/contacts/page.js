@@ -315,8 +315,9 @@ export default function ContactsPage() {
 			<p>
 				For contacts you pick one by one, <a href="#select">select them</a> and click New segment in the bar. Conditions can be
 				on opens and clicks, issues missed in a row, the number of emails opened, the signup date, where they signed
-				up (your website&apos;s signup form, the form on your own site, an import, by hand or the API), the email address, a tag,
-				whether they have a first name, and your own fields, {MAX_SEGMENT_CONDITIONS} at most. A segment matches all of its
+				up (your website&apos;s signup form, the form on your own site, an import, by hand or the API), the UTM source, medium
+				and campaign of the page they signed up on, their click rate (clicks of the emails they opened), the email address, a
+				tag, whether they have a first name, and your own fields, {MAX_SEGMENT_CONDITIONS} at most. A segment matches all of its
 				conditions, or any of them. In the send step, pick one to send an issue to its contacts only.{" "}
 				<Link href={getHelpHref("sending", "who")}>Who gets it</Link> In the editor, pick one to show a part of an issue to its
 				contacts only. <Link href={getHelpHref("writing", "sections")}>Sections for some readers</Link>
