@@ -463,9 +463,10 @@ function InputValue({ type, op, value, unit, tags = [], isInvalid, onChange }) {
 			<input
 				id={inputId}
 				type={type === "text" ? "text" : "number"}
-				min={type === "days" || type === "count" ? 1 : undefined}
+				min={type === "days" || type === "count" || type === "percent" ? 1 : undefined}
+				max={type === "percent" ? 100 : undefined}
 				step={type === "number" ? "any" : undefined}
-				inputMode={type === "days" || type === "count" ? "numeric" : type === "number" ? "decimal" : undefined}
+				inputMode={type === "days" || type === "count" || type === "percent" ? "numeric" : type === "number" ? "decimal" : undefined}
 				value={value ?? ""}
 				onChange={(event) => onChange(event.target.value)}
 				placeholder={type === "text" ? (op === "ends_with" ? "@company.com" : "text") : undefined}
@@ -508,7 +509,7 @@ function withKey(condition, key = crypto.randomUUID()) {
 	return { ...condition, key };
 }
 
-const START_VALUES = { days: 30, count: 3, source: "website", text: "", number: 0 };
+const START_VALUES = { days: 30, count: 3, percent: 10, source: "website", text: "", number: 0 };
 const NEW_CONDITION = { field: "opened", op: "within", value: 30 };
 const MATCHES = [
 	{ id: "all", label: "Meets all" },
