@@ -13,7 +13,7 @@ import { getAppUrl, isCloud } from "@/lib/config";
 import { gravatarHash } from "@/lib/gravatar";
 import { readOAuthRequest } from "@/lib/oauth";
 import { findInvitation } from "@/lib/team";
-import { JOIN_PATH, readJoinToken } from "@/lib/team-rules";
+import { JOIN_PATH, readJoinToken, roleWithArticle } from "@/lib/team-rules";
 import { toSafeNextPath } from "@/lib/validation";
 
 // People search for Ombak Cloud's sign-in by name, so search engines may list it there, as one address whatever
@@ -43,7 +43,7 @@ export default async function SigninPage({ searchParams }) {
 		gravatarHash: invitation.ownerEmail ? gravatarHash(invitation.ownerEmail) : null,
 	};
 	const intro = invitation
-		? `${inviter.name ?? inviter.email} invited you to work on it with them, as ${invitation.member.role === "admin" ? "an admin" : "a member"}. Sign in with the address your invitation went to.`
+		? `${inviter.name ?? inviter.email} invited you to work on it with them, as ${roleWithArticle(invitation.member.role)}. Sign in with the address your invitation went to.`
 		: getIntro(oauthRequest, deleted !== undefined, nextPath.startsWith(`${JOIN_PATH}/`));
 	const aside = invitation ? <AsideInvitation newsletter={invitation.newsletter} inviter={inviter} role={invitation.member.role} /> : SigninAside && <SigninAside />;
 

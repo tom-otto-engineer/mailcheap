@@ -7,12 +7,16 @@ import { createCampaign } from "@/app/(app)/campaigns/actions";
 import DialogNewCampaign from "@/components/DialogNewCampaign";
 import { Button } from "@/components/ui/button";
 import { ADD_NEWSLETTER_PATH } from "@/lib/newsletters";
+import { useHasRole } from "@/lib/use-team-role";
 import { toast } from "@/lib/toast";
 
-// A new draft in the open newsletter. With campaigns to copy (DialogNewCampaign's), it asks first: blank or a copy.
+// A new draft in the open newsletter, for members and up. With campaigns to copy (DialogNewCampaign's), it asks first: blank or a copy.
 export default function ButtonNewCampaign({ newsletterId, campaigns = [], label = "New", size }) {
 	const [isPending, startTransition] = useTransition();
+	// Viewers change nothing.
+	const canWrite = useHasRole("member");
 
+	if (!canWrite) return null;
 	if (!newsletterId) {
 		return (
 			<Button asChild size={size}>

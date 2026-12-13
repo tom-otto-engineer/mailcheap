@@ -35,6 +35,8 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 	const isOpeningDialogRef = useRef(false);
 	// Exporting is for the newsletter's admins.
 	const isAdmin = useHasRole("admin");
+	// Viewers change nothing.
+	const canWrite = useHasRole("member");
 
 	function open(name, opener) {
 		openerRef.current = opener;
@@ -79,16 +81,20 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 					Segments
 				</Link>
 			</Button>
-			<Button variant="outline" aria-haspopup="dialog" onClick={(event) => open("fields", event.currentTarget)} className="max-sm:hidden">
-				<Rows3 data-icon="inline-start" />
-				Fields
-			</Button>
-			<DialogAddContacts newsletter={newsletter} curl={curl} importGuides={importGuides}>
-				<Button disabled={!newsletter}>
-					<Plus data-icon="inline-start" />
-					Add contacts
-				</Button>
-			</DialogAddContacts>
+			{canWrite && (
+				<>
+					<Button variant="outline" aria-haspopup="dialog" onClick={(event) => open("fields", event.currentTarget)} className="max-sm:hidden">
+						<Rows3 data-icon="inline-start" />
+						Fields
+					</Button>
+					<DialogAddContacts newsletter={newsletter} curl={curl} importGuides={importGuides}>
+						<Button disabled={!newsletter}>
+							<Plus data-icon="inline-start" />
+							Add contacts
+						</Button>
+					</DialogAddContacts>
+				</>
+			)}
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button ref={moreRef} variant="ghost" size="icon" aria-label="More">
@@ -102,7 +108,7 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 							Segments
 						</Link>
 					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => openFromMenu("fields")} className="sm:hidden">
+					<DropdownMenuItem onSelect={() => openFromMenu("fields")} className={cn("sm:hidden", !canWrite && "hidden")}>
 						<Rows3 />
 						Contact fields
 					</DropdownMenuItem>

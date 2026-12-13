@@ -13,7 +13,7 @@ export default function TeamPage() {
 			<h2 id="invite">Inviting someone</h2>
 			<p>
 				Open the newsletter, then its <LinkApp href="/newsletters/team">Team page</LinkApp> from Settings, and click Invite: their
-				name, the address the invitation goes to, and their role, admin or member. They get an email with a link that works for{" "}
+				name, the address the invitation goes to, and their role: admin, member or viewer. They get an email with a link that works for{" "}
 				{INVITATION_DAYS} days. It opens Ombak&apos;s sign-in with their address filled in: the code Ombak emails them signs
 				them in and opens the newsletter, with what their role allows. Someone new to Ombak gets an account with the name you
 				typed, which they can change on their Account page.
@@ -41,6 +41,12 @@ export default function TeamPage() {
 					newsletter&apos;s team, see the reports, and add, import, edit and tag
 					contacts. They don&apos;t send or schedule issues, change settings, export or delete contacts. Once an admin schedules an
 					issue, it goes out as they left it.
+				</li>
+				<li>
+					<strong>Viewers</strong> look without changing anything: the overview, the calendar, campaigns and their reports, the
+					contacts and segments. A draft or scheduled issue opens as the email it is, without the editor. They don&apos;t export
+					contacts, and the buttons that change something aren&apos;t there for them; anything else they try says viewers can
+					only look.
 				</li>
 			</ul>
 

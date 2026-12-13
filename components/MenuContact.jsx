@@ -42,6 +42,8 @@ export default function MenuContact({ id, email, status, undeliverableReason, fi
 	const [isPending, startTransition] = useTransition();
 	// Status changes and deleting are for the newsletter's admins.
 	const isAdmin = useHasRole("admin");
+	// Viewers change nothing, so get no menu.
+	const canWrite = useHasRole("member");
 	const lock = getStatusLock(status, undeliverableReason);
 
 	function change(nextStatus) {
@@ -56,6 +58,7 @@ export default function MenuContact({ id, email, status, undeliverableReason, fi
 		return (open) => setDialog(open ? name : null);
 	}
 
+	if (!canWrite) return null;
 	return (
 		<>
 			<DropdownMenu>
