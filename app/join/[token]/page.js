@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { isDeletionPending } from "@/lib/account-state";
 import { getCurrentAccount } from "@/lib/auth";
 import { findInvitation, isSameInbox } from "@/lib/team";
-import { ROLE_DESCRIPTIONS, ROLE_LABELS, getJoinPath } from "@/lib/team-rules";
+import { ROLE_DESCRIPTIONS, ROLE_LABELS, getJoinPath, roleWithArticle } from "@/lib/team-rules";
 
 export const metadata = { title: "Join a newsletter's team", robots: { index: false, follow: false } };
 
@@ -34,7 +34,7 @@ export default async function JoinPage({ params }) {
 					<div className="flex flex-col gap-1">
 						<h1 className="text-lg font-semibold tracking-tight text-balance">Join {newsletter.name}</h1>
 						<p className="text-sm text-pretty text-muted-foreground">
-							{ownerName ?? ownerEmail} invited you to work on it with them, as {member.role === "admin" ? "an admin" : "a member"}.
+							{ownerName ?? ownerEmail} invited you to work on it with them, as {roleWithArticle(member.role)}.
 						</p>
 					</div>
 				</div>

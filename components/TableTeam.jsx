@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDate } from "@/lib/format";
-import { OWNER_ROLE, ROLE_LABELS, TEAM_ROLES } from "@/lib/team-rules";
+import { OWNER_ROLE, ROLE_LABELS, TEAM_ROLES, roleWithArticle } from "@/lib/team-rules";
 import { toast } from "@/lib/toast";
 
 // The newsletter's team on its Team page: its owner, then everyone invited, each with their role, which the owner
@@ -60,7 +60,7 @@ function RowMember({ newsletterId, member }) {
 	return (
 		<RowPerson person={member} detail={`${member.email} · ${describeStatus(member)}`}>
 			{isPending && <Loader2 aria-hidden="true" className="size-4 animate-spin text-muted-foreground" />}
-			<Select value={member.role} onValueChange={(role) => run(() => changeTeamRole(newsletterId, member.id, role), `${member.name} is now ${role === "admin" ? "an admin" : "a member"}`)} disabled={isPending}>
+			<Select value={member.role} onValueChange={(role) => run(() => changeTeamRole(newsletterId, member.id, role), `${member.name} is now ${roleWithArticle(role)}`)} disabled={isPending}>
 				<SelectTrigger size="sm" aria-label={`${member.name}'s role`} className="w-28">
 					<SelectValue />
 				</SelectTrigger>

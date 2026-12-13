@@ -2,6 +2,7 @@ import { isValidObjectId } from "mongoose";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import CampaignReport from "@/components/CampaignReport";
+import CampaignViewOnly from "@/components/CampaignViewOnly";
 import FormCampaign from "@/components/FormCampaign";
 import { scoped } from "@/lib/account-scope";
 import { getAccountSendProblem, hasActiveSubscription, isBlocked } from "@/lib/account-state";
@@ -118,6 +119,12 @@ export default async function CampaignPage({ params, searchParams }) {
 				pageViews={pageViews}
 			/>
 		);
+	}
+
+	// Viewers see the email as it stands, without the editor.
+	if (view.role === "viewer") {
+		const timeZone = resolveTimeZone((await cookies()).get(TIME_ZONE_COOKIE)?.value);
+		return <CampaignViewOnly campaign={campaign} newsletter={newsletter} timeZone={timeZone} />;
 	}
 
 	// A draft whose segment was deleted goes to nobody until it gets another one.
