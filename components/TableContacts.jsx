@@ -4,6 +4,7 @@ import AvatarContact from "@/components/AvatarContact";
 import BadgeStatus from "@/components/BadgeStatus";
 import CheckboxContact, { CheckboxAllContacts } from "@/components/CheckboxContact";
 import MenuContact from "@/components/MenuContact";
+import MenuContactColumns from "@/components/MenuContactColumns";
 import TextEmpty from "@/components/TextEmpty";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,15 +15,19 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { contactFieldValues } from "@/lib/contact-fields";
+import { getColumnOptions } from "@/lib/contact-columns";
+import { contactFieldValues, formatFieldValue } from "@/lib/contact-fields";
+import { getSourceLabel } from "@/lib/contact-filters";
 import { UNDELIVERABLE_LABELS } from "@/lib/contact-status";
 import { CONTACTS_PAGE_SIZE } from "@/lib/contacts";
 import { formatDate, formatNumber } from "@/lib/format";
 import { gravatarHash } from "@/lib/gravatar";
 
 // A page of contacts, each opening its own page, with its menu, and a box to select it (ProviderContactSelection).
-// fields: the account's own, which the menu edits.
-export default function TableContacts({ contacts, fields }) {
+// fields: the account's own, which the menu edits. columns: the extra columns picked in the Columns menu
+// (lib/contact-columns.js), shown on wide screens.
+export default function TableContacts({ contacts, fields, columns = [] }) {
+	const columnOptions = getColumnOptions(fields).map(({ id, label }) => ({ id, label }));
 	return (
 		<div style={{ "--stagger": 1 }} className="overflow-hidden rounded-xl shadow-border animate-enter">
 			<Table>
@@ -34,10 +39,17 @@ export default function TableContacts({ contacts, fields }) {
 						<TableHead className="pl-3">Email</TableHead>
 						<TableHead className="hidden md:table-cell">Tags</TableHead>
 						<TableHead>Status</TableHead>
+						{columns.map((column) => (
+							<TableHead key={column.id} className="hidden lg:table-cell">
+								{column.label}
+							</TableHead>
+						))}
 						<TableHead className="hidden text-right lg:table-cell">Opens</TableHead>
 						<TableHead className="hidden text-right lg:table-cell">Clicks</TableHead>
 						<TableHead className="hidden text-right sm:table-cell">Added</TableHead>
-						<TableHead className="w-12 pr-2" />
+						<TableHead className="w-12 pr-2 text-right">
+							<MenuContactColumns options={columnOptions} shown={columns.map((column) => column.id)} />
+						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
@@ -66,6 +78,11 @@ export default function TableContacts({ contacts, fields }) {
 									label={contact.undeliverableAt && (UNDELIVERABLE_LABELS[contact.undeliverableReason] ?? "Undeliverable")}
 								/>
 							</TableCell>
+							{columns.map((column) => (
+								<TableCell key={column.id} className="hidden max-w-40 truncate text-muted-foreground lg:table-cell">
+									{columnValue(contact, column) ?? <TextEmpty />}
+								</TableCell>
+							))}
 							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "opens", "openRate")}</TableCell>
 							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "clicks", "clickRate")}</TableCell>
 							<TableCell className="hidden text-right text-muted-foreground sm:table-cell">
@@ -141,6 +158,13 @@ function PageLink({ href, isDisabled, label, children }) {
 			</Link>
 		</Button>
 	);
+}
+
+// A picked column's value for the contact, else null.
+function columnValue(contact, column) {
+	if (column.id === "source") return contact.source ? getSourceLabel(contact.source) : null;
+	const value = formatFieldValue(column.field.type, contact.fields?.[column.field.key]);
+	return value === null || value === "" ? null : String(value);
 }
 
 function engagement(contact, statKey, importedKey) {

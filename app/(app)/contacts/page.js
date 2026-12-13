@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Users } from "lucide-react";
 import ButtonsContacts from "@/components/ButtonsContacts";
@@ -13,6 +14,7 @@ import TableContacts, { NavPages } from "@/components/TableContacts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { scoped } from "@/lib/account-scope";
 import { getAppUrl, isCloud } from "@/lib/config";
+import { CONTACT_COLUMNS_COOKIE, readContactColumns } from "@/lib/contact-columns";
 import { getFieldOptions } from "@/lib/contact-fields";
 import { LIST_STATUSES, readContactFilters, toFilterQuery, toListQuery } from "@/lib/contact-filters";
 import { CONTACTS_PAGE_SIZE, findContactsPage, listContactSources, listContactTags } from "@/lib/contacts";
@@ -32,7 +34,7 @@ const NO_PAGE = { contacts: [], counts: {}, totalAll: 0, total: 0 };
 // in ?newsletter=, from the filter this page had, opens first. ?segment=, the list's segment filter before segments had
 // their pages, goes to the segment's page.
 export default async function ContactsPage({ searchParams }) {
-	const [view, params] = await Promise.all([getSelectedNewsletter(), searchParams]);
+	const [view, params, cookieStore] = await Promise.all([getSelectedNewsletter(), searchParams, cookies()]);
 	openNewsletter(view, params.newsletter, "/contacts");
 	const filters = readContactFilters(params, LIST_STATUSES);
 	if (isObjectIdString(params.segment)) redirect(`/contacts/segments/${params.segment}${toFilterQuery(filters)}`);
@@ -40,6 +42,7 @@ export default async function ContactsPage({ searchParams }) {
 	const newsletterId = selected ? String(selected._id) : null;
 	const page = Math.max(1, Number.parseInt(params.page, 10) || 1);
 	const fields = getFieldOptions(account);
+	const columns = readContactColumns(cookieStore.get(CONTACT_COLUMNS_COOKIE)?.value, fields);
 
 	const [{ contacts, counts, totalAll, total }, tags, sources, imports] = newsletterId
 		? await Promise.all([
@@ -110,7 +113,7 @@ export default async function ContactsPage({ searchParams }) {
 						counts={counts}
 						contacts={contacts.map(({ _id, status, tags: contactTags }) => ({ id: String(_id), status, tags: contactTags ?? [] }))}
 					>
-						<TableContacts contacts={contacts} fields={fields} />
+						<TableContacts contacts={contacts} fields={fields} columns={columns} />
 						<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} />
 					</ProviderContactSelection>
 				)}
