@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 import { AUDIENCE_SORT } from "../lib/audience.js";
 
@@ -105,4 +106,4 @@ contactSchema.index({ newsletterId: 1, lastChanceAt: 1 }, { partialFilterExpress
 // An admin taking an address off the never-email list finds the contacts it stopped, in every account.
 contactSchema.index({ email: 1 }, { partialFilterExpression: { undeliverableAt: { $exists: true } } });
 
-export default mongoose.models.Contact || mongoose.model("Contact", contactSchema);
+export default requestModel(mongoose.models.Contact || mongoose.model("Contact", contactSchema));

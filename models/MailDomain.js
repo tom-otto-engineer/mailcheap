@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 
 // What DNS said about a subscriber's domain at the list hygiene's last look (lib/list-hygiene.js), shared by every
 // account. none: no mail server, in a row since noneSince; contacts only stop after two such answers a day apart.
@@ -16,4 +17,4 @@ const mailDomainSchema = new mongoose.Schema(
 
 mailDomainSchema.index({ verdict: 1, nextCheckAt: 1 });
 
-export default mongoose.models.MailDomain || mongoose.model("MailDomain", mailDomainSchema);
+export default requestModel(mongoose.models.MailDomain || mongoose.model("MailDomain", mailDomainSchema));

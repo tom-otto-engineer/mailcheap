@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 import { SEGMENT_MATCHES, SEGMENT_OPS, isSegmentFieldName } from "../lib/segments.js";
 
@@ -26,4 +27,4 @@ const segmentSchema = new mongoose.Schema(
 segmentSchema.plugin(accountScoped);
 segmentSchema.index({ accountId: 1, newsletterId: 1, createdAt: 1 });
 
-export default mongoose.models.Segment || mongoose.model("Segment", segmentSchema);
+export default requestModel(mongoose.models.Segment || mongoose.model("Segment", segmentSchema));

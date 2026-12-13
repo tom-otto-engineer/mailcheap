@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { FIELD_TYPE_IDS } from "../lib/contact-fields.js";
 import { INTERVALS, PLAN_IDS } from "../lib/plans.js";
 
@@ -159,4 +160,4 @@ accountSchema.index({ createdAt: -1 });
 accountSchema.index({ "ses.tenantName": 1 }, { unique: true, partialFilterExpression: { "ses.tenantName": { $type: "string" } } });
 accountSchema.index({ "postshiba.tenantSlug": 1 }, { unique: true, partialFilterExpression: { "postshiba.tenantSlug": { $type: "string" } } });
 
-export default mongoose.models.Account || mongoose.model("Account", accountSchema);
+export default requestModel(mongoose.models.Account || mongoose.model("Account", accountSchema));

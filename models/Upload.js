@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // Uploaded images, on S3 behind the CDN or, for older ones and servers without S3, on Vercel Blob. Sent emails
@@ -16,4 +17,4 @@ const uploadSchema = new mongoose.Schema(
 uploadSchema.plugin(accountScoped);
 uploadSchema.index({ accountId: 1, createdAt: -1 });
 
-export default mongoose.models.Upload || mongoose.model("Upload", uploadSchema);
+export default requestModel(mongoose.models.Upload || mongoose.model("Upload", uploadSchema));

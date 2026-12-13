@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // What the dashboard's bell shows an account (lib/notifications.js). One per key: the same thing happening again
@@ -27,4 +28,4 @@ notificationSchema.index({ accountId: 1, at: -1, _id: -1 });
 notificationSchema.index({ accountId: 1, readAt: 1 });
 notificationSchema.index({ at: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
-export default mongoose.models.Notification || mongoose.model("Notification", notificationSchema);
+export default requestModel(mongoose.models.Notification || mongoose.model("Notification", notificationSchema));

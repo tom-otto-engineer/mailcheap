@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // A customer's own sending domain. Unique across accounts: a domain belongs to the first account that adds it.
@@ -39,4 +40,4 @@ domainSchema.index({ accountId: 1, createdAt: 1 });
 // The hourly cron's verified domains due for their daily look (lib/domains.js recheckDomains).
 domainSchema.index({ verified: 1, "dns.checkedAt": 1 });
 
-export default mongoose.models.Domain || mongoose.model("Domain", domainSchema);
+export default requestModel(mongoose.models.Domain || mongoose.model("Domain", domainSchema));

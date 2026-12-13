@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requestModel } from "../lib/db.js";
 import { accountScoped } from "../lib/account-scope.js";
 
 // One link of a sent campaign, as lib/link-stats.js normalizes it, and its clicks: every one that counts, and the
@@ -18,4 +19,4 @@ campaignLinkSchema.plugin(accountScoped);
 // The click upserts its link by these, and a report reads a campaign's links by the first two.
 campaignLinkSchema.index({ accountId: 1, campaignId: 1, key: 1 }, { unique: true });
 
-export default mongoose.models.CampaignLink || mongoose.model("CampaignLink", campaignLinkSchema);
+export default requestModel(mongoose.models.CampaignLink || mongoose.model("CampaignLink", campaignLinkSchema));
