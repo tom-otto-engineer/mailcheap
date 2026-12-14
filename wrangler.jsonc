@@ -6,7 +6,7 @@
 	// Minified, the Worker parses in about two thirds of the time: unminified it came close to Cloudflare's startup CPU limit (10021).
 	"minify": true,
 	"compatibility_date": "2026-12-01",
-	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
 	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
 	"observability": { "enabled": true },
 	// Self reference, used by OpenNext for ISR revalidation.
