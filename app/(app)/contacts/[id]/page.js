@@ -666,6 +666,7 @@ const CAUSES = {
 	link: () => ({ title: "Unsubscribed", note: "With the link in your email" }),
 	"mail-app": () => ({ title: "Unsubscribed", note: "With their mail app's unsubscribe button" }),
 	provider: () => ({ title: "Unsubscribed", note: "Through their email provider" }),
+	beehiiv: () => ({ title: "Unsubscribed", note: "On beehiiv, from an email sent before the move" }),
 	bounce: () => ({ icon: MailX, title: "Stopped: their address bounced" }),
 	complaint: () => ({ title: "Stopped: they marked an email as spam" }),
 	undeliverable: () => ({ title: STOP_TITLES.default }),

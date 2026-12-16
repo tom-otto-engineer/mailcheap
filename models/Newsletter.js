@@ -60,6 +60,9 @@ const newsletterSchema = new mongoose.Schema(
 		// Who sends its emails (lib/send-guards.js): Ombak, or beehiiv until its cutover, when Ombak sends its readers
 		// nothing. Unset: Ombak, or beehiiv with a beehiiv publication.
 		sendOwner: { type: String, enum: ["ombak", "beehiiv"] },
+		// When its emails moved from beehiiv to Ombak (set_send_owner). From then on, who unsubscribes on beehiiv, from an
+		// old email's link, is unsubscribed here each day (lib/beehiiv-sync.js).
+		cutoverAt: { type: Date },
 		description: { type: String, trim: true },
 		socialLinks: [{ type: String, trim: true }],
 		// The archive's author page; the author's name is fromName.

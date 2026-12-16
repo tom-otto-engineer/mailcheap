@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 import {
 	BEEHIIV_OWNER_PROBLEM,
 	CUTOVER_CONFIRMATION_NEEDED,
+	RETURN_CONFIRMATION_NEEDED,
 	SUPPRESSIONS_CONFIRMATION_NEEDED,
 	REQUIRED_MESSAGE_INDEXES,
 	findMissingIndexes,
@@ -74,6 +75,18 @@ describe("send owner", () => {
 		assert.equal(getSendOwnerChange(linked, { sendOwner: "ombak", confirmCutover: true }).problem, SUPPRESSIONS_CONFIRMATION_NEEDED);
 		assert.equal(getSendOwnerChange(linked, { sendOwner: "ombak", confirmCutover: true, suppressionsImported: true }).sendOwner, "ombak");
 		assert.equal(getSendOwnerChange({ beehiivPublicationId: PUB, sendOwner: "ombak" }, { sendOwner: "beehiiv" }).sendOwner, "beehiiv");
+	});
+
+	test("the cutover records when it happened, and going back after it needs the people who left returned", () => {
+		const now = new Date("2027-01-12T09:00:00Z");
+		const cutover = getSendOwnerChange({ beehiivPublicationId: PUB, sendOwner: "beehiiv" }, { sendOwner: "ombak", confirmCutover: true, suppressionsImported: true, now });
+		assert.deepEqual(cutover.set, { beehiivPublicationId: PUB, sendOwner: "ombak", cutoverAt: now });
+		const moved = { beehiivPublicationId: PUB, sendOwner: "ombak", cutoverAt: now };
+		assert.equal(getSendOwnerChange(moved, { sendOwner: "beehiiv" }).problem, RETURN_CONFIRMATION_NEEDED);
+		const back = getSendOwnerChange(moved, { sendOwner: "beehiiv", unsubscribesReturned: true });
+		assert.equal(back.sendOwner, "beehiiv");
+		assert.equal(back.set.cutoverAt, undefined, "its first cutover stays on record");
+		assert.equal(getSendOwnerChange(moved, {}).problem, undefined, "reading it asks for nothing");
 	});
 
 	test("a publication ID has beehiiv's shape", () => {
