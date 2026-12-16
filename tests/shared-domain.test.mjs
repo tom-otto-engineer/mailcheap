@@ -93,7 +93,7 @@ describe("hosts", () => {
 		const resolve = m.hostRouting.resolveArchiveHost;
 		const appHosts = [
 			"mailcheap.ai",
-			"Ombak.ai:443",
+			"MailCheap.ai:443",
 			"www.mailcheap.ai",
 			"r.mailcheap.ai",
 			"send.r.mailcheap.ai",
@@ -106,7 +106,7 @@ describe("hosts", () => {
 		];
 		for (const host of appHosts) assert.deepEqual(await resolve(host), { isArchiveHost: false, slug: null }, host);
 		assert.deepEqual(await resolve("weekly.mailcheap.ai"), { isArchiveHost: true, slug: "weekly" });
-		assert.deepEqual(await resolve("Field-Notes.Ombak.ai:443"), { isArchiveHost: true, slug: "field-notes" });
+		assert.deepEqual(await resolve("Field-Notes.MailCheap.ai:443"), { isArchiveHost: true, slug: "field-notes" });
 		assert.deepEqual(await resolve("a.weekly.mailcheap.ai"), { isArchiveHost: true, slug: null }, "one label deep");
 	});
 
