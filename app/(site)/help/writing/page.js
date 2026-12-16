@@ -399,10 +399,6 @@ export default function WritingPage() {
 				<Link href={getHelpHref("website", "remove-issue")}>Removing an issue</Link>
 			</p>
 			<p>
-				A duplicate is the same issue: sending it skips everyone who already got the original, so a copy never reaches anyone twice.
-				An issue with the exact same content as one already sent skips them too, whatever its subject.
-			</p>
-			<p>
 				To start every issue from the same layout, keep a draft with its sections and your sign-off, and copy it each time: New, then
 				Copy a campaign.
 			</p>

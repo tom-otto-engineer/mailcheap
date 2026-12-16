@@ -260,9 +260,8 @@ export async function toggleArchivePin(id) {
 	return { ok: true };
 }
 
-// newIssue: a new issue started from this one's content, rather than a copy of the same issue to send again.
-export async function duplicateCampaign(id, { newIssue = false } = {}) {
-	const { output, failure } = await runDashboardAction("duplicate_campaign", { id: String(id), ...(newIssue && { newIssue: true }) });
+export async function duplicateCampaign(id) {
+	const { output, failure } = await runDashboardAction("duplicate_campaign", { id: String(id) });
 	if (failure) return toFormError(failure);
 	revalidatePath("/campaigns");
 	redirect(`/campaigns/${output.id}`);

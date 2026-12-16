@@ -54,12 +54,6 @@ const newsletterSchema = new mongoose.Schema(
 		},
 		// The domain it last sent a campaign from, whose warm-up its sends follow (models/SenderDomain.js).
 		sendingDomain: { type: String, lowercase: true, trim: true },
-		// The beehiiv publication it moves from (pub_...): beehiiv's subscriptions address with that ID signs people up to
-		// it (lib/api/beehiiv.js), and while it's set, beehiiv sends its emails until sendOwner says Ombak.
-		beehiivPublicationId: { type: String, trim: true },
-		// Who sends its emails (lib/send-guards.js): Ombak, or beehiiv until its cutover, when Ombak sends its readers
-		// nothing. Unset: Ombak, or beehiiv with a beehiiv publication.
-		sendOwner: { type: String, enum: ["ombak", "beehiiv"] },
 		description: { type: String, trim: true },
 		socialLinks: [{ type: String, trim: true }],
 		// The archive's author page; the author's name is fromName.
@@ -184,11 +178,6 @@ const newsletterSchema = new mongoose.Schema(
 
 newsletterSchema.plugin(accountScoped);
 newsletterSchema.index({ accountId: 1, createdAt: 1 });
-// A beehiiv publication moves to one newsletter only.
-newsletterSchema.index(
-	{ beehiivPublicationId: 1 },
-	{ unique: true, partialFilterExpression: { beehiivPublicationId: { $type: "string" } } }
-);
 newsletterSchema.index({ archiveHost: 1 }, { unique: true, partialFilterExpression: { archiveHost: { $type: "string" } } });
 
 export default requestModel(mongoose.models.Newsletter || mongoose.model("Newsletter", newsletterSchema));

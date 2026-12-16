@@ -31,7 +31,7 @@ export default function DialogNewCampaign({ newsletterId, campaigns, children })
 	function start(id) {
 		setPendingId(id);
 		startTransition(async () => {
-			const result = id === BLANK ? await createCampaign(newsletterId) : await duplicateCampaign(id, { newIssue: true });
+			const result = id === BLANK ? await createCampaign(newsletterId) : await duplicateCampaign(id);
 			if (result?.error) toast.error(result.error);
 		});
 	}

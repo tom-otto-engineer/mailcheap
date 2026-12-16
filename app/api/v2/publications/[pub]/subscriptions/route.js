@@ -4,7 +4,6 @@ import { CORS_HEADERS, REQUESTS_PER_KEY, UNAUTHORIZED_HEADERS, errorResponse } f
 import { toAddContactInput, toBeehiivSubscription } from "@/lib/api/beehiiv";
 import { actionError } from "@/lib/actions/errors";
 import { isRateLimited } from "@/lib/rate-limit";
-import { findBeehiivNewsletter } from "@/lib/api/beehiiv-newsletter";
 
 // beehiiv's subscriptions address (lib/api/beehiiv.js), with the same keys and limits as POST /api/v1/contacts.
 export async function POST(request, { params }) {
@@ -19,11 +18,6 @@ export async function POST(request, { params }) {
 	const body = await request.json().catch(() => null);
 	const input = toAddContactInput(body, { pub, contactFields: auth.account.contactFields ?? [] });
 	if (!input) return errorResponse(actionError("validation_failed", "Send a JSON body with an email"), CORS_HEADERS);
-	// A beehiiv publication ID signs people up to the newsletter linked to it (set_send_owner).
-	if (String(pub).startsWith("pub_")) {
-		const newsletterId = await findBeehiivNewsletter(auth.account, String(pub));
-		if (newsletterId) input.newsletter = newsletterId;
-	}
 	try {
 		const output = await runAction("add_contact", { account: auth.account, apiKey: auth.apiKey, input, via: "api" });
 		return Response.json(toBeehiivSubscription(output, input), { status: output.created ? 201 : 200, headers: CORS_HEADERS });
