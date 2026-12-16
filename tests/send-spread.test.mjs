@@ -111,7 +111,7 @@ describe("Gmail's readers on a new domain", () => {
 	async function draft(user) {
 		const draftUrl = await as(user, () => catchRedirect(m.campaigns.createCampaign(user.newsletterId)));
 		const campaignId = draftUrl.split("/").at(-1);
-		await as(user, () => m.campaigns.saveCampaign(campaignId, { subject: "Issue", previewText: "Hi", body: "<p>Hello</p>" }));
+		await as(user, () => m.campaigns.saveCampaign(campaignId, { subject: "Issue", previewText: "Hi", body: `<p>Hello</p><p>${campaignId}</p>` }));
 		return campaignId;
 	}
 
