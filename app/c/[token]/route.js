@@ -3,7 +3,7 @@ import { isBlocked } from "@/lib/account-state";
 import { readCountry } from "@/lib/countries";
 import { findTrackedMessage, recordEngagement } from "@/lib/email-events";
 import { escapeHtml } from "@/lib/render-email";
-import { readClickToken } from "@/lib/tracking";
+import { isPrefetch, readClickToken } from "@/lib/tracking";
 
 // A blocked account's links stop lending this domain to its emails: no redirect, no destination. Nothing keeps the
 // answer, in browsers or at the CDN, so unblocking the account brings its links back on the next click.
@@ -58,6 +58,8 @@ export async function GET(request, { params }) {
 
 	const userAgent = request.headers.get("user-agent") ?? "";
 	const country = readCountry(request.headers);
+	// A link fetched ahead of a click redirects like any other, and isn't one.
+	if (isPrefetch(request.headers)) return redirectTo(link.url);
 	after(() =>
 		recordEngagement({ message, type: "Click", userAgent, url: link.url, country }).catch((error) =>
 			console.error("[tracking] Click not recorded:", error)
