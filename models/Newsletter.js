@@ -157,6 +157,16 @@ const newsletterSchema = new mongoose.Schema(
 			finishedAt: { type: Date },
 			themeChosenAt: { type: Date },
 		},
+		// Its campaign sends stopped over a spam signal of its own (lib/newsletter-holds.js), on a server that holds one
+		// newsletter instead of blocking its whole account. detail: for the admins only. sendingHoldReleasedAt: when its
+		// last hold was released, which settles the emails sent before it.
+		sendingHold: {
+			at: { type: Date },
+			reason: { type: String },
+			by: { type: String },
+			detail: { type: String },
+		},
+		sendingHoldReleasedAt: { type: Date },
 		// Its look on its website and in its emails (lib/themes.js): a preset, and only what was changed on top of it.
 		// lightColors and darkColors: each mode's palette changes. colors: the mode the preset is made for's, as themes
 		// were saved before they had two; the next save of the theme moves them.
