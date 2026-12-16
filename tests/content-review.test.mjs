@@ -259,7 +259,10 @@ async function customer(email) {
 	return user;
 }
 
-async function draft(user, subject = "Issue", body = "<p>Hello</p>") {
+// Each draft is its own issue: the same content twice would be one issue (lib/send-guards.js).
+let drafts = 0;
+
+async function draft(user, subject = "Issue", body = `<p>Hello</p><p>Issue ${++drafts}</p>`) {
 	const url = await as(user, () => catchRedirect(m.campaigns.createCampaign(user.newsletterId)));
 	const id = url.split("/").at(-1);
 	await as(user, () => m.campaigns.saveCampaign(id, { subject, previewText: "This week", body }));

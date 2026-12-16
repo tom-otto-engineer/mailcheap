@@ -1,0 +1,33 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to test, else the one dispatched"
+        required: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The integration tests start their own mongod (tests/helpers/mongo.mjs).
+      - name: Install mongod
+        run: |
+          curl -sSfL https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-ubuntu2404-8.0.4.tgz -o mongodb.tgz
+          mkdir -p "$RUNNER_TEMP/mongodb" && tar xzf mongodb.tgz -C "$RUNNER_TEMP/mongodb" --strip-components=1
+          echo "MONGOD_PATH=$RUNNER_TEMP/mongodb/bin/mongod" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test

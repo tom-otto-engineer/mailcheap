@@ -29,6 +29,9 @@ const messageSchema = new mongoose.Schema(
 		firstSend: { type: Boolean },
 		// A Gmail reader a new domain sends on a later day: not before then (lib/sending.js markSendAfter).
 		sendAfter: { type: Date },
+		// A campaign email's issue (lib/send-guards.js getIssueKeys): the database refuses a second email of the same issue
+		// to the same address, from any campaign.
+		issueKeys: { type: [String], default: undefined },
 		// The email provider's id for it, when the send returns one; else the first event fills it in.
 		providerMessageId: { type: String },
 		error: { type: String },
@@ -56,6 +59,17 @@ messageSchema.plugin(accountScoped);
 messageSchema.index(
 	{ campaignId: 1, contactId: 1 },
 	{ unique: true, partialFilterExpression: { kind: "campaign" } }
+);
+// And one email per address per issue, from whichever campaign: a copy of an issue, or the same content again, never
+// reaches someone twice (lib/send-guards.js). Sends refuse to start without it.
+messageSchema.index(
+	{ newsletterId: 1, issueKeys: 1, email: 1 },
+	{ unique: true, partialFilterExpression: { kind: "campaign", issueKeys: { $exists: true } } }
+);
+// One welcome email per contact, even when two signups race. Only from this date: older duplicates stay as they are.
+messageSchema.index(
+	{ contactId: 1, kind: 1 },
+	{ unique: true, partialFilterExpression: { kind: "welcome", createdAt: { $gte: new Date("2026-12-17T00:00:00Z") } } }
 );
 // And at most one last-chance email per contact per send.
 messageSchema.index(
