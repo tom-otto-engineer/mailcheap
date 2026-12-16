@@ -22,6 +22,9 @@ const campaignSchema = new mongoose.Schema(
 		// refused, so two people on a draft never write over each other (lib/draft-merge.js). Unset counts as 0.
 		revision: { type: Number },
 		status: { type: String, enum: CAMPAIGN_STATUSES, default: "draft" },
+		// The issue it's a copy of (duplicate_campaign): its emails count as that issue's, so a copy never reaches anyone
+		// who got the issue already (lib/send-guards.js). Without one, it's its own issue.
+		issueId: { type: mongoose.Schema.Types.ObjectId },
 		// By email and on the website, by email only, or on the website only (lib/publish-to.js). Web only sends nothing:
 		// it goes straight to sent, with no messages.
 		publishTo: { type: String, enum: PUBLISH_TARGETS, default: "both" },

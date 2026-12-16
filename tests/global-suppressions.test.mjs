@@ -200,7 +200,7 @@ describe("the never-email list", () => {
 
 	// A campaign to the newsletter's active contacts, sent through the batches: who got it.
 	async function sendIssue(user, subject) {
-		const draft = await callApi("POST", "/api/v1/campaigns", { key: user.key, body: { subject, content: "Hello." } });
+		const draft = await callApi("POST", "/api/v1/campaigns", { key: user.key, body: { subject, content: `Hello. ${subject}` } });
 		const queued = await callApi("POST", `/api/v1/campaigns/${draft.body.id}/send`, { key: user.key });
 		assert.equal(queued.status, 200, JSON.stringify(queued.body));
 		await flushAfter();
