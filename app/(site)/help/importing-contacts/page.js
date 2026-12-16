@@ -45,6 +45,12 @@ export default function ImportingContactsPage() {
 				beehiiv emails you the file; it&apos;s also under Historical exports on that page, with a Download link. The quick version
 				works too, but only brings email and status.
 			</p>
+			<p>
+				Moving a list that beehiiv still sends? Link the newsletter to its beehiiv publication first, with the API&apos;s
+				set_send_owner. Until you move it to Ombak, beehiiv keeps sending it and Ombak sends its readers nothing but your tests, so
+				nobody gets an issue twice. Sites that sign people up through beehiiv&apos;s API then reach this newsletter by changing the host
+				and the key.
+			</p>
 
 			<h2 id="columns">What the import reads</h2>
 			<ul>
