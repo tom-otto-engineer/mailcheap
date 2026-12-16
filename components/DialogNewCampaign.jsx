@@ -13,9 +13,9 @@ import { cn } from "@/lib/utils";
 const BLANK = "blank";
 const PAGE = "h-[4.25rem] w-[3.25rem] rounded-[5px] bg-background shadow-border";
 
-// New, once the newsletter has campaigns: a blank draft, or a copy of one of them as a new draft. children: the button
-// that opens it. campaigns: { id, subject, status, label, at, thumbnail }, newest first, each thumbnail rendered on
-// the server.
+// New, once the newsletter has campaigns: a blank draft, its template's content (set_campaign_template) or a copy of one
+// of them as a new draft. children: the button that opens it. campaigns: { id, subject, status, label, at, isTemplate,
+// thumbnail }, newest first, each thumbnail rendered on the server.
 export default function DialogNewCampaign({ newsletterId, campaigns, children }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [step, setStep] = useState("choose");
@@ -37,6 +37,7 @@ export default function DialogNewCampaign({ newsletterId, campaigns, children })
 	}
 
 	const isStarting = (id) => isPending && pendingId === id;
+	const template = campaigns.find((campaign) => campaign.isTemplate);
 
 	return (
 		<Dialog open={isOpen} onOpenChange={changeOpen}>
@@ -70,7 +71,19 @@ export default function DialogNewCampaign({ newsletterId, campaigns, children })
 						<DialogHeader>
 							<DialogTitle>New campaign</DialogTitle>
 						</DialogHeader>
-						<div className="grid grid-cols-2 gap-2">
+						<div className={cn("grid gap-2", template ? "grid-cols-3" : "grid-cols-2")}>
+							{template && (
+								<TileStart
+									title="Template"
+									autoFocus={step !== "back"}
+									isStarting={isStarting(template.id)}
+									isDimmed={isPending && !isStarting(template.id)}
+									isDisabled={isPending}
+									onPick={() => start(template.id)}
+								>
+									<span className="transition-[translate] duration-200 ease-out group-hover:-translate-y-0.5">{template.thumbnail}</span>
+								</TileStart>
+							)}
 							<TileStart title="Blank" isStarting={isStarting(BLANK)} isDisabled={isPending} onPick={() => start(BLANK)}>
 								<span className={cn(PAGE, "grid place-items-center transition-[translate] duration-200 ease-out group-hover:-translate-y-0.5")}>
 									<Plus className="size-4 text-muted-foreground transition-colors duration-150 group-hover:text-foreground" />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BadgeStatus from "@/components/BadgeStatus";
 import MenuCampaign from "@/components/MenuCampaign";
+import { Badge } from "@/components/ui/badge";
 import TextEmpty from "@/components/TextEmpty";
 import ThumbnailCampaign from "@/components/ThumbnailCampaign";
 import TimeLocal from "@/components/TimeLocal";
@@ -55,6 +56,11 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 										>
 											{campaign.subject || "Untitled"}
 										</Link>
+										{campaign.isTemplate && (
+											<Badge variant="secondary" className="shrink-0">
+												Template
+											</Badge>
+										)}
 									</div>
 								</TableCell>
 								<TableCell>
@@ -92,6 +98,7 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 											scheduledAt={campaign.scheduledAt?.toISOString() ?? null}
 											pageUrl={pageUrls[id] ?? null}
 											isWebOnly={campaign.publishTo === "web"}
+											isTemplate={Boolean(campaign.isTemplate)}
 										/>
 									</TableCell>
 								)}

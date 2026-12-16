@@ -7,7 +7,9 @@ import TextEmpty from "@/components/TextEmpty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { findSponsorships, formatMoney, totalSponsorships } from "@/lib/sponsorships";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
+import { sumSponsorClicks } from "@/lib/sponsor-links";
 import { hasRole } from "@/lib/team-rules";
+import { formatNumber } from "@/lib/format";
 import { formatDateKey } from "@/lib/time-zone";
 
 export const metadata = { title: "Sponsors" };
@@ -22,6 +24,7 @@ export default async function SponsorsPage() {
 	const canEdit = hasRole(view.role, "admin");
 	const rows = selected ? await findSponsorships(account, selected._id) : [];
 	const totals = totalSponsorships(rows);
+	const clicks = await sumSponsorClicks(account, rows.map((row) => row._id));
 	const todayKey = new Date().toISOString().slice(0, 10);
 	const upcoming = rows.filter((row) => row.runsOn.toISOString().slice(0, 10) >= todayKey);
 	const past = rows.filter((row) => row.runsOn.toISOString().slice(0, 10) < todayKey).toReversed();
@@ -48,8 +51,8 @@ export default async function SponsorsPage() {
 					<StateEmpty icon={HandCoins} title="No sponsors yet" />
 				) : (
 					<>
-						{upcoming.length > 0 && <TableSponsors title="Coming up" rows={upcoming} canEdit={canEdit} newsletterId={newsletterId} />}
-						{past.length > 0 && <TableSponsors title="Past" rows={past} canEdit={canEdit} newsletterId={newsletterId} />}
+						{upcoming.length > 0 && <TableSponsors title="Coming up" rows={upcoming} clicks={clicks} canEdit={canEdit} newsletterId={newsletterId} />}
+						{past.length > 0 && <TableSponsors title="Past" rows={past} clicks={clicks} canEdit={canEdit} newsletterId={newsletterId} />}
 					</>
 				)}
 			</div>
@@ -57,7 +60,7 @@ export default async function SponsorsPage() {
 	);
 }
 
-function TableSponsors({ title, rows, canEdit, newsletterId }) {
+function TableSponsors({ title, rows, clicks, canEdit, newsletterId }) {
 	return (
 		<section className="flex flex-col gap-2">
 			<h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
@@ -68,6 +71,7 @@ function TableSponsors({ title, rows, canEdit, newsletterId }) {
 							<TableHead className="pl-4">Issue day</TableHead>
 							<TableHead>Sponsor</TableHead>
 							<TableHead className="hidden md:table-cell">Readers</TableHead>
+							<TableHead className="hidden text-right sm:table-cell">Clicks</TableHead>
 							<TableHead className="text-right">Amount</TableHead>
 							<TableHead className="pr-4 text-right">Status</TableHead>
 						</TableRow>
@@ -86,10 +90,13 @@ function TableSponsors({ title, rows, canEdit, newsletterId }) {
 									)}
 								</TableCell>
 								<TableCell className="hidden text-muted-foreground md:table-cell">{row.audience || <TextEmpty />}</TableCell>
+								<TableCell className="hidden text-right sm:table-cell">
+									{clicks[String(row._id)] ? formatNumber(clicks[String(row._id)].clicks) : <TextEmpty />}
+								</TableCell>
 								<TableCell className="text-right">{formatMoney(row.amountCents, row.currency)}</TableCell>
 								<TableCell className="pr-4 text-right">
 									{canEdit ? (
-										<ControlsSponsorship newsletterId={newsletterId} id={String(row._id)} status={row.status} />
+										<ControlsSponsorship newsletterId={newsletterId} sponsorship={toFormValues(row)} />
 									) : (
 										<BadgeStatus status={row.status} />
 									)}
@@ -101,4 +108,21 @@ function TableSponsors({ title, rows, canEdit, newsletterId }) {
 			</div>
 		</section>
 	);
+}
+
+// What the edit dialog starts from.
+function toFormValues(row) {
+	return {
+		id: String(row._id),
+		name: row.name,
+		runsOn: row.runsOn.toISOString().slice(0, 10),
+		amountCents: row.amountCents ?? 0,
+		status: row.status,
+		audience: row.audience ?? "",
+		url: row.url ?? "",
+		headline: row.headline ?? "",
+		body: row.body ?? "",
+		ctaLabel: row.ctaLabel ?? "",
+		imageUrl: row.imageUrl ?? "",
+	};
 }

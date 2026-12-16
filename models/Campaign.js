@@ -25,6 +25,8 @@ const campaignSchema = new mongoose.Schema(
 		// The issue it's a copy of (duplicate_campaign): its emails count as that issue's, so a copy never reaches anyone
 		// who got the issue already (lib/send-guards.js). Without one, it's its own issue.
 		issueId: { type: mongoose.Schema.Types.ObjectId },
+		// The newsletter's template (set_campaign_template): New starts each issue from a copy of it. One at most.
+		isTemplate: { type: Boolean },
 		// By email and on the website, by email only, or on the website only (lib/publish-to.js). Web only sends nothing:
 		// it goes straight to sent, with no messages.
 		publishTo: { type: String, enum: PUBLISH_TARGETS, default: "both" },

@@ -150,6 +150,14 @@ export default function WritingPage() {
 				you move on, and so does the review step.
 			</p>
 
+			<h2 id="sponsor">Sponsors in an issue</h2>
+			<p>
+				Type <kbd>/</kbd> and pick Sponsor to add one of your sponsors from{" "}
+				<LinkApp href="/campaigns/sponsors">Sponsors</LinkApp>: a box with a Sponsored label, their headline linked to them, their
+				picture, their copy and a button to their link. Change any of it in the issue like the rest of your writing. Clicks on
+				their link in that issue count as theirs, on Sponsors.
+			</p>
+
 			<h2 id="html">HTML blocks</h2>
 			<p>
 				Type <kbd>/</kbd> and pick HTML to add your own HTML to an issue, like a table, a sponsor&apos;s banner or a signature. Paste or type it, and its tags, attributes and styles show in color. Click Done or press <kbd>Esc</kbd> when
@@ -403,8 +411,9 @@ export default function WritingPage() {
 				An issue with the exact same content as one already sent skips them too, whatever its subject.
 			</p>
 			<p>
-				To start every issue from the same layout, keep a draft with its sections and your sign-off, and copy it each time: New, then
-				Copy a campaign.
+				To start every issue from the same layout, write it once with its sections and your sign-off, then pick{" "}
+				<strong>Use as template</strong> in its <strong>⋯</strong> menu. New then offers <strong>Template</strong>, which starts a
+				new issue from a copy of it, with an empty subject. A newsletter has one template, marked in the list; admins set it.
 			</p>
 			<p>
 				A campaign made with the API or an AI assistant can be a whole HTML document. The dashboard then shows its HTML to edit, and the{" "}

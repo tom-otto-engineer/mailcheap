@@ -15,6 +15,8 @@ const campaignLinkSchema = new mongoose.Schema(
 		clickers: { type: Number, default: 0 },
 		rawClicks: Number,
 		rawClickers: Number,
+		// The sponsor whose block in the issue has this link (lib/sponsor-links.js), so a sponsor's clicks add up.
+		sponsorshipId: { type: mongoose.Schema.Types.ObjectId, ref: "Sponsorship" },
 	},
 	{ timestamps: true }
 );
