@@ -166,6 +166,31 @@ describe("clicks per link", () => {
 		return node.type === type ? node : findElement(Object.values(node.props), type);
 	}
 
+	test("a scanner with a browser's name that follows every link at once counts for its first link only", async () => {
+		const user = await customer("clickburst@example.com", 2);
+		const { id, emails } = await sendIssue(
+			user,
+			`<p><a href="https://example.com/story">The story</a>, <a href="https://example.com/shop">the shop</a> and <a href="https://sponsor.example/offer">our sponsor</a></p>`
+		);
+		const [scanned, read] = emails.map(trackedLinks);
+		await m.Message.updateMany({ accountId: user.accountId, campaignId: id }, { $set: { sentAt: new Date(Date.now() - 3_600_000) } });
+
+		await click(scanned.get("https://example.com/story"));
+		await click(scanned.get("https://example.com/shop"));
+		await click(scanned.get("https://sponsor.example/offer"));
+		await click(read.get("https://sponsor.example/offer"));
+
+		const links = await m.CampaignLink.find({ accountId: user.accountId, campaignId: id }).sort({ url: 1 }).lean();
+		assert.deepEqual(
+			links.map(({ url, clicks, clickers }) => [url, clicks, clickers]),
+			[
+				["https://example.com/story", 1, 1],
+				["https://sponsor.example/offer", 1, 1],
+			],
+			"the sponsor's link keeps the one reader who clicked it"
+		);
+	});
+
 	test("a reader's clicks count once per link and once per issue; repeats only add clicks; scanners count for nothing", async () => {
 		const user = await customer("clickcount@example.com", 3);
 		const story = "https://example.com/story?utm_source=mailcheap";
@@ -183,6 +208,8 @@ describe("clicks per link", () => {
 		assert.equal((await click(first.get(story))).headers.get("location"), story, "still redirects with its parameters");
 		await click(first.get(story));
 		await click(first.get("https://example.com/story"));
+		// A while later: another link at once would be a scanner's run.
+		await m.Message.updateMany({ accountId: user.accountId, campaignId: id }, { $set: { "lastClick.at": new Date(Date.now() - 60_000) } });
 		await click(first.get("https://example.com/shop"));
 		await click(second.get("https://example.com/story"));
 		await click(third.get(story), "Mozilla/5.0 (compatible; Barracuda Sentinel)");
@@ -223,6 +250,8 @@ describe("clicks per link", () => {
 		const page = [...first.keys()].find((url) => !url.startsWith("https://example.com/"));
 		assert.match(page, /\/p\//, "its emails link its page");
 		await click(first.get("https://example.com/story"));
+		// A while later: another link at once would be a scanner's run.
+		await m.Message.updateMany({ accountId: user.accountId, campaignId: id }, { $set: { "lastClick.at": new Date(Date.now() - 60_000) } });
 		await click(first.get(page));
 		await click(second.get("https://example.com/story?utm_source=mailcheap"));
 

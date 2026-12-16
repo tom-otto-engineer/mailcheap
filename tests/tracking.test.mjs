@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getTrackingPlan, isAppleAutoOpen } from "../lib/email-event-rules.js";
 import { buildRecipientEmail } from "../lib/sending-rules.js";
-import { addTracking, getClickUrl, getOpenUrl, isLikelyScanner, readClickToken, readOpenToken } from "../lib/tracking.js";
+import { addTracking, getClickUrl, getOpenUrl, isBurstClick, isLikelyScanner, isPrefetch, readClickToken, readOpenToken } from "../lib/tracking.js";
 
 process.env.BETTER_AUTH_SECRET = "test-session-secret-with-at-least-32-characters";
 process.env.APP_URL = "https://mail.example.com";
@@ -70,6 +70,22 @@ test("security scanners don't count as clicks", () => {
 	assert.equal(isLikelyScanner({ userAgent: chrome, sentAt, now: sentAt.getTime() + 5_000 }), true, "too fast for a person");
 	assert.equal(isLikelyScanner({ userAgent: "Mimecast Link Checker", sentAt, now: sentAt.getTime() + 600_000 }), true);
 	assert.equal(isLikelyScanner({ userAgent: "", sentAt }), true);
+});
+
+test("a scanner's run through an email's links counts as its first link only", () => {
+	const at = new Date("2026-10-06T10:05:00Z");
+	const now = at.getTime();
+	assert.equal(isBurstClick({ previousAt: null, previousKey: null, key: "a", now }), false, "the first click");
+	assert.equal(isBurstClick({ previousAt: at, previousKey: "a", key: "b", now: now + 300 }), true, "another link, at once");
+	assert.equal(isBurstClick({ previousAt: at, previousKey: "a", key: "a", now: now + 300 }), false, "a double click");
+	assert.equal(isBurstClick({ previousAt: at, previousKey: "a", key: "b", now: now + 2000 }), false, "a reader's second link");
+	assert.equal(isBurstClick({ previousAt: at, previousKey: "a", key: "b", now: now - 50 }), false, "clocks apart");
+});
+
+test("a link fetched ahead of a click says so", () => {
+	assert.equal(isPrefetch(new Headers({ "Sec-Purpose": "prefetch;prerender" })), true);
+	assert.equal(isPrefetch(new Headers({ Purpose: "prefetch" })), true);
+	assert.equal(isPrefetch(new Headers({ "User-Agent": "Mozilla/5.0" })), false);
 });
 
 test("tracked clicks also count as opens", () => {

@@ -85,6 +85,21 @@ const contactSchema = new mongoose.Schema(
 			opens: { type: Number, default: 0 },
 			clicks: { type: Number, default: 0 },
 		},
+		// Its issues in a row that soft bounced over its mailbox, and when the first did (SOFT_BOUNCES in lib/config.js):
+		// gone with the next delivery.
+		softBounces: {
+			count: { type: Number },
+			since: { type: Date },
+		},
+		// A reader of a newsletter moving from beehiiv, as its daily copy last saw them there (lib/beehiiv-sync.js): their
+		// status and ID on beehiiv, how they signed up, their referral code, and the run that saw them.
+		beehiiv: {
+			status: { type: String },
+			id: { type: String },
+			channel: { type: String },
+			referralCode: { type: String },
+			seenAt: { type: Date },
+		},
 		// From a CSV import: engagement on the previous platform, so sends reach the most engaged first.
 		imported: {
 			emailsReceived: { type: Number },

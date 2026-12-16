@@ -43,10 +43,14 @@ const messageSchema = new mongoose.Schema(
 		clickedAt: Date,
 		// The links its reader clicked, by lib/link-stats.js key, so each counts them once (models/CampaignLink.js).
 		clickedLinks: { type: [String], default: undefined },
+		// The last click on one of its links, counted or not: when, and which link (lib/email-events.js isScannerBurst).
+		lastClick: { at: Date, key: String, _id: false },
 		bouncedAt: Date,
 		complainedAt: Date,
 		// Gmail refused it as likely unsolicited (lib/email-event-rules.js): it stays sent, and counts against its send.
 		refusedAt: Date,
+		// Its first soft bounce over the reader's mailbox, counted once toward giving the address up (SOFT_BOUNCES).
+		softBouncedAt: Date,
 		// They unsubscribed through it: the latest issue they got, for an unsubscribe link or their mail app's button
 		// (app/api/unsubscribe), or the email the provider's own unsubscribe names (lib/email-events.js).
 		unsubscribedAt: Date,
