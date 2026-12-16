@@ -93,7 +93,7 @@ describe("hosts", () => {
 		const resolve = m.hostRouting.resolveArchiveHost;
 		const appHosts = [
 			"mailcheap.ai",
-			"Ombak.ai:443",
+			"MailCheap.ai:443",
 			"www.mailcheap.ai",
 			"r.mailcheap.ai",
 			"send.r.mailcheap.ai",
@@ -106,7 +106,7 @@ describe("hosts", () => {
 		];
 		for (const host of appHosts) assert.deepEqual(await resolve(host), { isArchiveHost: false, slug: null }, host);
 		assert.deepEqual(await resolve("weekly.mailcheap.ai"), { isArchiveHost: true, slug: "weekly" });
-		assert.deepEqual(await resolve("Field-Notes.Ombak.ai:443"), { isArchiveHost: true, slug: "field-notes" });
+		assert.deepEqual(await resolve("Field-Notes.MailCheap.ai:443"), { isArchiveHost: true, slug: "field-notes" });
 		assert.deepEqual(await resolve("a.weekly.mailcheap.ai"), { isArchiveHost: true, slug: null }, "one label deep");
 	});
 
@@ -206,9 +206,11 @@ describe("shared addresses", () => {
 		const stored = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
 		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Ombak] Shared address not set up").length;
 		const before = alerts();
-		state.failNext = { name: "createDomainIdentity", error: new Error("500 Internal Server Error") };
+		// The other run made the identity already, so this one only fails attaching it to the tenant.
+		state.failNext = { name: "associateTenantResources", error: new Error("500 Internal Server Error") };
 
 		const result = await m.sharedSender.syncSharedSender({ account: user.account, newsletter: { ...stored, sharedSender: undefined } });
+		assert.equal(state.failNext, null, "the provider refused this run");
 		assert.equal(result?.domain, stored.sharedSender.domain, "it returns the address the other run saved");
 		assert.equal(alerts(), before, "no alert");
 		assert.ok(state.identities.has(stored.sharedSender.domain), "the other run's domain stays at the provider");

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { getCleanupSettings } from "../lib/cleanup.js";
+import { MAX_NEWSLETTERS_PER_ACCOUNT } from "../lib/newsletters.js";
 import { activate, addAuthor, addVerifiedDomain, as, callApi, catchNotFound, catchRedirect, form, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 
 // Jane has two newsletters, Alpha (her first) and Beta, and a stranger has one. The dashboard shows the newsletter
@@ -239,14 +240,14 @@ describe("the plan is the account's", () => {
 });
 
 describe("up to 3 newsletters", () => {
-	test("the dashboard, Add a newsletter's dialog and the REST API all stop at 3, and say so", async () => {
+	test("the dashboard, Add a newsletter's dialog and the REST API all stop at the limit, and say so", async () => {
 		const user = await signIn("three@example.com");
 		await activate(user);
-		const first = await createNewsletter(user, "three-one");
-		await createNewsletter(user, "three-two");
-		await createNewsletter(user, "three-three");
+		const slugs = Array.from({ length: MAX_NEWSLETTERS_PER_ACCOUNT }, (_, i) => `three-${i + 1}`);
+		const first = await createNewsletter(user, slugs[0]);
+		for (const slug of slugs.slice(1)) await createNewsletter(user, slug);
 		const limit = m.rules.NEWSLETTER_LIMIT_MESSAGE;
-		assert.equal(limit, "An account has up to 3 newsletters");
+		assert.equal(limit, `An account has up to ${MAX_NEWSLETTERS_PER_ACCOUNT} newsletters`);
 
 		const fourth = await as(user, () => m.newsletters.saveNewsletter(null, form({ name: "Four", slug: "three-four" })));
 		assert.deepEqual(fourth, { error: limit });
@@ -255,10 +256,10 @@ describe("up to 3 newsletters", () => {
 		const response = await api(key, "POST", "/newsletters", { name: "Four" });
 		assert.equal(response.status, 409);
 		assert.deepEqual(response.body, { error: { code: "conflict", message: limit } });
-		assert.equal(await m.Newsletter.countDocuments({ accountId: user.accountId }), 3);
+		assert.equal(await m.Newsletter.countDocuments({ accountId: user.accountId }), MAX_NEWSLETTERS_PER_ACCOUNT);
 
 		const listed = (await api(key, "GET", "/newsletters")).body.newsletters;
-		assert.deepEqual(listed.map(({ slug }) => slug), ["three-one", "three-two", "three-three"], "first created first");
+		assert.deepEqual(listed.map(({ slug }) => slug), slugs, "first created first");
 		assert.equal(String((await getView(user)).selected._id), first);
 	});
 });

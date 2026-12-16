@@ -26,6 +26,8 @@ function sesEvent(eventType, detail = {}, overrides = {}) {
 }
 
 const OPEN = { field: "openedAt", stat: "opened", contactStat: "opens" };
+// A reader's own open, not Apple Mail's automatic one (isAppleAutoOpen in lib/email-event-rules.js).
+const REAL_OPEN = { field: "realOpenedAt", stat: "realOpened" };
 const CLICK = { field: "clickedAt", stat: "clicked", contactStat: "clicks" };
 
 test("deliveries set deliveredAt once and only move sent messages forward", () => {
@@ -124,7 +126,7 @@ test("not-spam feedback is not a complaint", () => {
 
 test("opens update engagement and count once per message", () => {
 	const plan = getSesEventPlan(sesEvent("Open", { timestamp: "2026-10-04T11:00:00.000Z" }));
-	assert.deepEqual(plan.firsts, [OPEN]);
+	assert.deepEqual(plan.firsts, [OPEN, REAL_OPEN]);
 	assert.deepEqual(plan.engagement, { lastOpenAt: new Date("2026-10-04T11:00:00.000Z") });
 	assert.equal(plan.status, null);
 });
@@ -134,7 +136,7 @@ test("a click also counts as an open, since images may be blocked", () => {
 		sesEvent("Click", { timestamp: "2026-10-04T11:05:00.000Z", link: "https://example.com/post" })
 	);
 	const clickedAt = new Date("2026-10-04T11:05:00.000Z");
-	assert.deepEqual(plan.firsts, [OPEN, CLICK]);
+	assert.deepEqual(plan.firsts, [OPEN, REAL_OPEN, CLICK]);
 	assert.deepEqual(plan.engagement, { lastOpenAt: clickedAt, lastClickAt: clickedAt });
 });
 
@@ -148,7 +150,7 @@ test("clicks on unsubscribe links are not engagement", () => {
 		assert.equal(plan.engagement, null);
 	}
 	const article = getSesEventPlan(sesEvent("Click", { link: "https://example.com/unsubscribe-guide" }));
-	assert.deepEqual(article.firsts, [OPEN, CLICK]);
+	assert.deepEqual(article.firsts, [OPEN, REAL_OPEN, CLICK]);
 });
 
 test("rejects and rendering failures mark the message failed", () => {
