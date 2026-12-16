@@ -258,6 +258,62 @@ describe("a self-hosted server holds the newsletter a spam signal came from", ()
 	});
 });
 
+describe("soft bounces over a reader's mailbox", () => {
+	const DAY = 24 * 60 * 60 * 1000;
+	const start = Date.now() - 30 * DAY;
+
+	// An issue a day to one reader, from the start.
+	async function issues(user, contact, count) {
+		return m.Message.insertMany(
+			Array.from({ length: count }, (_, index) => ({
+				kind: "campaign",
+				accountId: user.accountId,
+				newsletterId: user.newsletterId,
+				campaignId: new mongoose.Types.ObjectId(),
+				contactId: contact._id,
+				email: contact.email,
+				status: "sent",
+				providerMessageId: `soft-${contact._id}-${index}`,
+				sentAt: new Date(start + index * DAY),
+			}))
+		);
+	}
+	const full = (user, message, day) => event(user, message, { type: "bounce", bounce: "soft", reason: "MailboxFull, 452 4.2.2 The recipient's inbox is out of storage space", occurredAt: new Date(start + day * DAY) });
+	const reader = (user) => m.Contact.findOne({ accountId: user.accountId, newsletterId: user.newsletterId }).lean();
+
+	test("three issues in a row over a week give the address up; the same email counts once", async () => {
+		const user = await customer("softfull@example.com", { contacts: 1 });
+		const contact = await reader(user);
+		const [first, second, third] = await issues(user, contact, 3);
+		await full(user, first, 0);
+		await full(user, first, 1);
+		assert.equal((await loadContact(contact)).softBounces.count, 1, "an email bouncing twice is one");
+		await full(user, second, 4);
+		assert.deepEqual([(await loadContact(contact)).status, (await loadContact(contact)).softBounces.count], ["active", 2]);
+		await full(user, third, 8);
+		assert.equal((await loadContact(contact)).status, "bounced");
+		assert.equal((await loadAccount(user)).status, "active");
+		assert.equal((await loadMessage(user, third)).bouncedAt, undefined, "not a hard bounce in the send's rates");
+	});
+
+	test("three within a week wait, a delivery starts over, and a refusal of the sender never counts", async () => {
+		const user = await customer("softwait@example.com", { contacts: 1 });
+		const contact = await reader(user);
+		const [first, second, third, fourth, fifth] = await issues(user, contact, 5);
+		await full(user, first, 0);
+		await full(user, second, 1);
+		await full(user, third, 2);
+		assert.deepEqual([(await loadContact(contact)).status, (await loadContact(contact)).softBounces.count], ["active", 3], "a full mailbox for two days");
+
+		await event(user, fourth, { type: "delivered", occurredAt: new Date(start + 3 * DAY) });
+		assert.equal((await loadContact(contact)).softBounces?.count, undefined);
+
+		await event(user, fifth, { type: "bounce", bounce: "soft", reason: "550 5.7.1 reputation", occurredAt: new Date(start + 20 * DAY) });
+		assert.equal((await loadContact(contact)).softBounces?.count, undefined);
+		assert.equal((await loadContact(contact)).status, "active");
+	});
+});
+
 describe("what blocks an account", () => {
 	test("a hard bounce from a spam trap, at once: the admins get the address, the owner the reason", async () => {
 		const user = await customer("trap@example.com", { contacts: 0 });

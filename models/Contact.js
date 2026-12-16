@@ -85,6 +85,12 @@ const contactSchema = new mongoose.Schema(
 			opens: { type: Number, default: 0 },
 			clicks: { type: Number, default: 0 },
 		},
+		// Its issues in a row that soft bounced over its mailbox, and when the first did (SOFT_BOUNCES in lib/config.js):
+		// gone with the next delivery.
+		softBounces: {
+			count: { type: Number },
+			since: { type: Date },
+		},
 		// From a CSV import: engagement on the previous platform, so sends reach the most engaged first.
 		imported: {
 			emailsReceived: { type: Number },
