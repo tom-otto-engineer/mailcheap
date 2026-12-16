@@ -250,6 +250,8 @@ describe("clicks per link", () => {
 		const page = [...first.keys()].find((url) => !url.startsWith("https://example.com/"));
 		assert.match(page, /\/p\//, "its emails link its page");
 		await click(first.get("https://example.com/story"));
+		// A while later: another link at once would be a scanner's run.
+		await m.Message.updateMany({ accountId: user.accountId, campaignId: id }, { $set: { "lastClick.at": new Date(Date.now() - 60_000) } });
 		await click(first.get(page));
 		await click(second.get("https://example.com/story?utm_source=mailcheap"));
 
