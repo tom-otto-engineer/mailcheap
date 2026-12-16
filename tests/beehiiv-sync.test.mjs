@@ -37,40 +37,40 @@ async function runSteps(from) {
 
 const lastOf = (results, newsletter) => results.findLast((result) => result.newsletterId === String(newsletter));
 
-describe("beehiiv's unsubscribes after a cutover", () => {
-	before(async () => {
-		app = await startTestApp();
-		sync = await import("../lib/beehiiv-sync.js");
-		db = mongoose.connection.db;
-		const appFetch = globalThis.fetch;
-		globalThis.fetch = async (input, init = {}) => {
-			const url = new URL(String(input?.url ?? input));
-			if (url.hostname !== "api.beehiiv.com") return appFetch(input, init);
-			const publication = url.pathname.split("/")[3];
-			requests.push({ publication, path: url.pathname, cursor: url.searchParams.get("cursor"), status: url.searchParams.get("status"), expand: url.searchParams.getAll("expand[]"), authorization: new Headers(init.headers).get("authorization") });
-			if (answer) return answer();
-			return Response.json(pages[publication]?.[url.searchParams.get("cursor") ?? "first"] ?? { data: [], has_more: false });
-		};
-		await db.collection("accounts").insertOne({ _id: accountId, contactFields: [{ key: "role", label: "Role", type: "text" }] });
-		await db.collection("newsletters").insertMany([
-			{ _id: newsletterId, accountId, name: "Moved", slug: "moved", beehiivPublicationId: PUB, sendOwner: "ombak", cutoverAt: CUTOVER },
-			{ _id: stillBeehiivId, accountId, name: "Not yet", slug: "not-yet", beehiivPublicationId: OTHER_PUB, sendOwner: "beehiiv" },
-			{ _id: otherNewsletterId, accountId, name: "Other", slug: "other" },
-		]);
-		await db.collection("contacts").insertMany([
-			contact("left@example.org", "active"),
-			contact("dormant@example.org", "dormant"),
-			contact("pending@example.org", "pending"),
-			contact("stays@example.org", "active"),
-			contact("back@example.org", "active", AFTER),
-			contact("bounced@example.org", "bounced"),
-			contact("left@example.org", "active", BEFORE, otherNewsletterId),
-		]);
-	});
-	after(async () => {
-		await app?.stop();
-	});
+before(async () => {
+	app = await startTestApp();
+	sync = await import("../lib/beehiiv-sync.js");
+	db = mongoose.connection.db;
+	const appFetch = globalThis.fetch;
+	globalThis.fetch = async (input, init = {}) => {
+		const url = new URL(String(input?.url ?? input));
+		if (url.hostname !== "api.beehiiv.com") return appFetch(input, init);
+		const publication = url.pathname.split("/")[3];
+		requests.push({ publication, path: url.pathname, cursor: url.searchParams.get("cursor"), status: url.searchParams.get("status"), expand: url.searchParams.getAll("expand[]"), authorization: new Headers(init.headers).get("authorization") });
+		if (answer) return answer();
+		return Response.json(pages[publication]?.[url.searchParams.get("cursor") ?? "first"] ?? { data: [], has_more: false });
+	};
+	await db.collection("accounts").insertOne({ _id: accountId, contactFields: [{ key: "role", label: "Role", type: "text" }] });
+	await db.collection("newsletters").insertMany([
+		{ _id: newsletterId, accountId, name: "Moved", slug: "moved", beehiivPublicationId: PUB, sendOwner: "ombak", cutoverAt: CUTOVER },
+		{ _id: stillBeehiivId, accountId, name: "Not yet", slug: "not-yet", beehiivPublicationId: OTHER_PUB, sendOwner: "beehiiv" },
+		{ _id: otherNewsletterId, accountId, name: "Other", slug: "other" },
+	]);
+	await db.collection("contacts").insertMany([
+		contact("left@example.org", "active"),
+		contact("dormant@example.org", "dormant"),
+		contact("pending@example.org", "pending"),
+		contact("stays@example.org", "active"),
+		contact("back@example.org", "active", AFTER),
+		contact("bounced@example.org", "bounced"),
+		contact("left@example.org", "active", BEFORE, otherNewsletterId),
+	]);
+});
+after(async () => {
+	await app?.stop();
+});
 
+describe("beehiiv's unsubscribes after a cutover", () => {
 	test("without a key nothing starts", async () => {
 		const from = published.length;
 		assert.deepEqual(await sync.startBeehiivSync(), { started: 0, reason: "off" });
