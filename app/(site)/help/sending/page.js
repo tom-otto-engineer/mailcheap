@@ -312,8 +312,11 @@ export default function SendingPage() {
 			<p>
 				Links lists the links readers clicked, each with its website&apos;s icon, most clicked first: how many contacts clicked
 				each one, every click, and each link&apos;s share of the contacts who clicked a link. A link counts once
-				whatever its tracking parameters, like utm_source, and link scanners and the unsubscribe link don&apos;t count. An issue
-				sent before clicks were counted per link only has the clicks since then. The API and AI assistants get the same numbers,
+				whatever its tracking parameters, like utm_source, and link scanners and the unsubscribe link don&apos;t count. With
+				bots is every visit to the link, the scanners&apos; included, so you can show a sponsor both numbers. When a sponsor is
+				booked for the issue&apos;s day on the Sponsors page, the clicks on the links to its website are added up above the
+				list: readers&apos; clicks first, then the count with bots. An issue sent before clicks were counted per link only has
+				the clicks since then. The API and AI assistants get the same numbers,
 				the comparison, the hours and the page&apos;s views day by day included, in the campaign&apos;s report.
 			</p>
 			<p>

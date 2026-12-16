@@ -58,10 +58,10 @@ export async function GET(request, { params }) {
 
 	const userAgent = request.headers.get("user-agent") ?? "";
 	const country = readCountry(request.headers);
-	// A link fetched ahead of a click redirects like any other, and isn't one.
-	if (isPrefetch(request.headers)) return redirectTo(link.url);
+	// A link fetched ahead of a click redirects like any other, and isn't one: only its raw count has it.
+	const prefetched = isPrefetch(request.headers);
 	after(() =>
-		recordEngagement({ message, type: "Click", userAgent, url: link.url, country }).catch((error) =>
+		recordEngagement({ message, type: "Click", userAgent, url: link.url, country, isPrefetch: prefetched }).catch((error) =>
 			console.error("[tracking] Click not recorded:", error)
 		)
 	);

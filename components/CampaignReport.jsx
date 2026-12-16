@@ -117,9 +117,9 @@ export default function CampaignReport({
 		webUrl: getIssueWebUrl({ campaign, newsletter }),
 		author: getAuthorByline(campaign.sentAuthor, "email"),
 	});
-	const clicks = links?.links.length
-		? { clickers: links.clickers, links: links.links.map(({ key, clickers }) => ({ key, clickers })) }
-		: null;
+	// Links only scanners followed have no clicks to show.
+	const clicked = links?.links.filter(({ clickers }) => clickers > 0) ?? [];
+	const clicks = clicked.length ? { clickers: links.clickers, links: clicked.map(({ key, clickers }) => ({ key, clickers })) } : null;
 	// The email as it went out, for Preview in the ⋯ menu and for the click map, which shows its clicks on it.
 	const email = {
 		html: toPreviewFrame(html),
@@ -384,9 +384,11 @@ function EmailResults({
 						<div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2">
 							<p className="text-sm text-muted-foreground tabular-nums">
 								{links?.clickers > 0 ? `${formatCount(links.clickers, "contact")} clicked a link` : "No clicks yet"}
+								{links?.rawClickers > links?.clickers && ` · ${formatNumber(links.rawClickers)} with bots`}
 							</p>
 							{clickMap}
 						</div>
+						{links?.sponsors?.length > 0 && <ListSponsorClicks sponsors={links.sponsors} />}
 						{links?.links.length > 0 && <TableCampaignLinks stats={links} html={html} webUrl={getIssueWebUrl({ campaign, newsletter })} />}
 					</PanelTab>
 					{hasRecipients && (
@@ -619,4 +621,29 @@ function hoursUntil(date) {
 
 function formatTimeLeft(hours) {
 	return hours >= 48 ? formatPaceTime(hours) : `about ${formatCount(hours, "hour")}`;
+}
+// The day's sponsors and what their links got: readers' clicks first, then the count with link scanners' visits in.
+function ListSponsorClicks({ sponsors }) {
+	return (
+		<ul className="flex flex-col divide-y overflow-hidden rounded-xl text-sm shadow-border tabular-nums">
+			{sponsors.map((sponsor) => (
+				<li key={sponsor.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+					<span className="min-w-0 truncate font-medium">
+						{sponsor.name}
+						{sponsor.audience && <span className="font-normal text-muted-foreground"> · {sponsor.audience}</span>}
+					</span>
+					<span className="text-muted-foreground">
+						{sponsor.links === 0 ? (
+							"No clicks on its link yet"
+						) : (
+							<>
+								<span className="font-medium text-foreground">{formatCount(sponsor.clicks, "real click")}</span>
+								{sponsor.rawClicks != null && ` · ${formatNumber(sponsor.rawClicks)} with bots`}
+							</>
+						)}
+					</span>
+				</li>
+			))}
+		</ul>
+	);
 }

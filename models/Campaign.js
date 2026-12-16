@@ -118,6 +118,8 @@ const campaignSchema = new mongoose.Schema(
 		// per link. Counted from its start, it has every click; one that started earlier only has the clicks since.
 		links: {
 			clickers: counter,
+			// The same with link scanners' visits in (models/CampaignLink.js rawClickers).
+			rawClickers: Number,
 			countedAt: { type: Date },
 		},
 		// When its real opens (stats.realOpened) started counting: one that started sending earlier has none.

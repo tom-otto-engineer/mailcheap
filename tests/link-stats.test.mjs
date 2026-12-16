@@ -103,6 +103,7 @@ describe("clicks per link", () => {
 			CampaignLink: (await import("../models/CampaignLink.js")).default,
 			Message: (await import("../models/Message.js")).default,
 			Newsletter: (await import("../models/Newsletter.js")).default,
+			Sponsorship: (await import("../models/Sponsorship.js")).default,
 		};
 	});
 
@@ -182,13 +183,39 @@ describe("clicks per link", () => {
 
 		const links = await m.CampaignLink.find({ accountId: user.accountId, campaignId: id }).sort({ url: 1 }).lean();
 		assert.deepEqual(
-			links.map(({ url, clicks, clickers }) => [url, clicks, clickers]),
+			links.map(({ url, clicks, clickers, rawClicks, rawClickers }) => [url, clicks, clickers, rawClicks, rawClickers]),
 			[
-				["https://example.com/story", 1, 1],
-				["https://sponsor.example/offer", 1, 1],
+				["https://example.com/shop", 0, 0, 1, 1],
+				["https://example.com/story", 1, 1, 1, 1],
+				["https://sponsor.example/offer", 1, 1, 2, 2],
 			],
-			"the sponsor's link keeps the one reader who clicked it"
+			"the sponsor's link keeps the one reader who clicked it, and its raw count has the scanner too"
 		);
+		const fresh = await m.Campaign.findOne({ accountId: user.accountId, _id: id }).lean();
+		assert.deepEqual([fresh.links.clickers, fresh.links.rawClickers], [2, 2]);
+
+		// A link fetched ahead of a click is in the raw count only.
+		const token = read.get("https://example.com/shop");
+		await m.clickRoute.GET(new Request(`http://localhost:3000/c/${token}`, { headers: { "user-agent": BROWSER, "sec-purpose": "prefetch" } }), {
+			params: Promise.resolve({ token }),
+		});
+		await flushAfter();
+		const shop = await m.CampaignLink.findOne({ accountId: user.accountId, campaignId: id, url: "https://example.com/shop" }).lean();
+		assert.deepEqual([shop.clicks, shop.clickers, shop.rawClicks, shop.rawClickers], [0, 0, 2, 2]);
+
+		await m.Sponsorship.create([
+			{ accountId: user.accountId, newsletterId: user.newsletterId, name: "Sponsor", url: "https://www.sponsor.example/", runsOn: fresh.startedAt },
+			{ accountId: user.accountId, newsletterId: user.newsletterId, name: "Canceled", url: "https://example.com", runsOn: fresh.startedAt, status: "canceled" },
+			{ accountId: user.accountId, newsletterId: user.newsletterId, name: "Another day", url: "https://sponsor.example", runsOn: new Date(fresh.startedAt.getTime() + 3 * 86_400_000) },
+		]);
+		const result = await report(user, id);
+		assert.deepEqual(
+			result.sponsors.map(({ name, audience, links: own, clicks, rawClicks }) => [name, audience, own, clicks, rawClicks]),
+			[["Sponsor", null, 1, 1, 2]],
+			"the day's sponsor gets its link's clicks, readers' and raw"
+		);
+		assert.deepEqual([result.linkClickers, result.linkRawClickers], [2, 2]);
+		assert.deepEqual(result.links.at(-1), { url: "https://example.com/shop", text: "the shop", clickers: 0, clicks: 0, rawClickers: 2, rawClicks: 2 });
 	});
 
 	test("a reader's clicks count once per link and once per issue; repeats only add clicks; scanners count for nothing", async () => {
@@ -228,10 +255,11 @@ describe("clicks per link", () => {
 
 		const result = await report(user, id);
 		assert.deepEqual(result.links, [
-			{ url: "https://example.com/story", text: "The story", clickers: 2, clicks: 4 },
-			{ url: "https://example.com/shop", text: "the shop", clickers: 1, clicks: 1 },
+			{ url: "https://example.com/story", text: "The story", clickers: 2, clicks: 4, rawClickers: 3, rawClicks: 5 },
+			{ url: "https://example.com/shop", text: "the shop", clickers: 1, clicks: 1, rawClickers: 1, rawClicks: 1 },
 		]);
-		assert.deepEqual([result.linkClickers, result.linksComplete, result.linksCountedSince], [2, true, null]);
+		assert.deepEqual([result.linkClickers, result.linkRawClickers, result.linksComplete, result.linksCountedSince], [2, 3, true, null]);
+		assert.deepEqual(result.sponsors, []);
 		const hours = result.timeline.hours;
 		assert.equal(hours.reduce((sum, { opens }) => sum + opens, 0), 2, "each reader's first open counts once, in its hour");
 		assert.equal(hours.reduce((sum, { clicks }) => sum + clicks, 0), 2);
@@ -306,7 +334,7 @@ describe("clicks per link", () => {
 		await click(token(welcome, "https://example.com/later"));
 
 		const partial = await report(user, older._id.toString());
-		assert.deepEqual(partial.links, [{ url: "https://example.com/later", text: null, clickers: 1, clicks: 1 }]);
+		assert.deepEqual(partial.links, [{ url: "https://example.com/later", text: null, clickers: 1, clicks: 1, rawClickers: 1, rawClicks: 1 }]);
 		assert.equal(partial.linksComplete, false);
 		assert.ok(partial.linksCountedSince, "counted since its first counted click");
 		assert.equal(await m.CampaignLink.countDocuments({ accountId: user.accountId }), 1, "the welcome email and the unsubscribe link aren't counted");

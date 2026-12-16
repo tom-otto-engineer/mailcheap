@@ -1,14 +1,16 @@
 import { Globe } from "lucide-react";
 import ImageFavicon from "@/components/ImageFavicon";
 import LinkHelp from "@/components/LinkHelp";
+import TextEmpty from "@/components/TextEmpty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, formatNumber, formatRate } from "@/lib/format";
 import { formatLinkUrl, getLinkLabels, normalizeLink } from "@/lib/link-stats";
 
 const SHOWN = 50;
 
-// A sent issue's clicked links, most clicked first: the contacts who clicked each, every click, and each link's share of
-// the contacts who clicked any. Labels are what the email shows: the link's text, or its picture's alt text. Only for an
+// A sent issue's clicked links, most clicked first: the contacts who clicked each, every click, the clicks with link
+// scanners' visits in (a dash for a link counted before those were kept), and each link's share of the contacts who
+// clicked any. Labels are what the email shows: the link's text, or its picture's alt text. Only for an
 // issue with clicked links: the report's Links tab says when there are none.
 export default function TableCampaignLinks({ stats, html, webUrl }) {
 	const labels = getLinkLabels(html, { webUrl });
@@ -23,6 +25,7 @@ export default function TableCampaignLinks({ stats, html, webUrl }) {
 							<TableHead className="w-full pl-4">Link</TableHead>
 							<TableHead className="w-20 text-right sm:w-24">Contacts</TableHead>
 							<TableHead className="hidden w-20 text-right sm:table-cell">Clicks</TableHead>
+							<TableHead className="w-20 text-right sm:w-24">With bots</TableHead>
 							<TableHead className="w-16 pr-4 text-right sm:w-28">Share</TableHead>
 						</TableRow>
 					</TableHeader>
@@ -74,6 +77,7 @@ function RowLink({ link, label, total }) {
 			</TableCell>
 			<TableCell className="text-right">{formatNumber(link.clickers)}</TableCell>
 			<TableCell className="hidden text-right sm:table-cell">{formatNumber(link.clicks)}</TableCell>
+			<TableCell className="text-right text-muted-foreground">{link.rawClicks == null ? <TextEmpty /> : formatNumber(link.rawClicks)}</TableCell>
 			<TableCell className="pr-4">
 				<span className="flex items-center justify-end gap-2.5">
 					<span aria-hidden="true" className="hidden h-1 w-10 overflow-hidden rounded-full bg-muted sm:block">
