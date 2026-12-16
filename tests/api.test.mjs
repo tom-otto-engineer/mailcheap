@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { getConfirmationContent } from "../lib/confirmation-content.js";
 import { toDraftEmail } from "../lib/newsletter-emails.js";
+import { MAX_NEWSLETTERS_PER_ACCOUNT, NEWSLETTER_LIMIT_MESSAGE } from "../lib/newsletters.js";
 import { activate, addAuthor, as, callApi, catchRedirect, form, jsonRequest, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
@@ -592,9 +593,9 @@ describe("newsletters and images", () => {
 		assert.equal(updated.body.postalAddress, "1 Main St, Paris");
 		assert.equal(updated.body.fromEmail, `hello@${user.slug}.mailcheapmail.com`);
 		assertError(await api(user.key, "PATCH", `/newsletters/${user.slug}`, { cleanup: { issues: 1 } }), 400, "validation_failed");
-		for (const name of ["Second", "Third"]) assert.equal((await api(user.key, "POST", "/newsletters", { name })).status, 201, name);
-		const fourth = assertError(await api(user.key, "POST", "/newsletters", { name: "Fourth" }), 409, "conflict");
-		assert.equal(fourth, "An account has up to 3 newsletters");
+		for (let n = 2; n <= MAX_NEWSLETTERS_PER_ACCOUNT; n++) assert.equal((await api(user.key, "POST", "/newsletters", { name: `Letter ${n}` })).status, 201, `newsletter ${n}`);
+		const over = assertError(await api(user.key, "POST", "/newsletters", { name: "One too many" }), 409, "conflict");
+		assert.equal(over, NEWSLETTER_LIMIT_MESSAGE);
 	});
 
 	test("a new newsletter starts with list cleanup on and the default numbers, unless it says false", async () => {

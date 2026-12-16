@@ -32,10 +32,10 @@ test("the server doesn't start with a short secret or hash key", () =>
 	withEnv(STRONG, () => {
 		assert.doesNotThrow(register);
 		process.env.SUPPRESSION_HASH_KEY = "short";
-		assert.throws(register, /Ombak can't start\. SUPPRESSION_HASH_KEY must be at least 32 characters/);
+		assert.throws(register, /MailCheap can't start\. SUPPRESSION_HASH_KEY must be at least 32 characters/);
 		process.env.SUPPRESSION_HASH_KEY = STRONG.SUPPRESSION_HASH_KEY;
 		process.env.BETTER_AUTH_SECRET = "short";
-		assert.throws(register, /Ombak can't start\. BETTER_AUTH_SECRET must be at least 32 characters/);
+		assert.throws(register, /MailCheap can't start\. BETTER_AUTH_SECRET must be at least 32 characters/);
 	}));
 
 test("Ombak Cloud needs both Stripe keys and RESEND_API_KEY; a self-hosted server needs none of them", () => {
@@ -63,7 +63,7 @@ test("the cloud refuses to start without Stripe or Resend, and its health check 
 		assert.equal(healthy.headers.get("cache-control"), "no-store");
 
 		delete process.env.STRIPE_SECRET_KEY;
-		assert.throws(register, /Ombak can't start\. MAILCHEAP_CLOUD is true, so STRIPE_SECRET_KEY has to be set/);
+		assert.throws(register, /MailCheap can't start\. MAILCHEAP_CLOUD is true, so STRIPE_SECRET_KEY has to be set/);
 		const failing = await GET();
 		assert.equal(failing.status, 503);
 		const body = await failing.json();

@@ -65,7 +65,7 @@ test("the ⋯ menu holds the export and the help article, plus Segments and Fiel
 		items.map(({ label }) => label),
 		["Segments", "Contact fields", 'Export {formatCount(count, "contact")}', "How contacts work"]
 	);
-	for (const item of items.slice(0, 2)) assert.match(item.attributes, /className="sm:hidden"/, `${item.label}: a button on wider screens`);
+	for (const item of items.slice(0, 2)) assert.match(item.attributes, /className=(?:"sm:hidden"|\{cn\("sm:hidden"[,)])/, `${item.label}: a button on wider screens`);
 	assert.match(menu, /\{hasContacts && isAdmin && \(\s*<DropdownMenuItem onSelect=\{download\}/, "Export, once the list has anyone, for the newsletter's admins");
 	assert.doesNotMatch(source, /Delete|DialogDeleteContacts/, "the list's selection deletes (BarContactSelection)");
 	assert.match(menu, /<DropdownMenuSeparator className=\{cn\(!hasContacts && "sm:hidden"\)\} \/>/, "no line on top of the help article alone");
