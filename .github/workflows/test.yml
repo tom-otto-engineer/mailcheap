@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag or commit to test (default: the one dispatched)
+        description: "Branch, tag or commit to test, else the one dispatched"
         required: false
 
 jobs:
