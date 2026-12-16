@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 import {
 	BEEHIIV_OWNER_PROBLEM,
 	CUTOVER_CONFIRMATION_NEEDED,
+	SUPPRESSIONS_CONFIRMATION_NEEDED,
 	REQUIRED_MESSAGE_INDEXES,
 	findMissingIndexes,
 	getIssueKeys,
@@ -70,7 +71,8 @@ describe("send owner", () => {
 		assert.equal(getSendOwnerChange(linked, { sendOwner: "ombak" }).problem, CUTOVER_CONFIRMATION_NEEDED);
 		assert.equal(getSendOwnerChange(linked, { beehiivPublicationId: null }).sendOwner, "beehiiv", "unlinking keeps beehiiv sending");
 		assert.equal(getSendOwnerChange({ beehiivPublicationId: PUB }, { beehiivPublicationId: null }).problem, CUTOVER_CONFIRMATION_NEEDED, "unless that moves it");
-		assert.equal(getSendOwnerChange(linked, { sendOwner: "ombak", confirmCutover: true }).sendOwner, "ombak");
+		assert.equal(getSendOwnerChange(linked, { sendOwner: "ombak", confirmCutover: true }).problem, SUPPRESSIONS_CONFIRMATION_NEEDED);
+		assert.equal(getSendOwnerChange(linked, { sendOwner: "ombak", confirmCutover: true, suppressionsImported: true }).sendOwner, "ombak");
 		assert.equal(getSendOwnerChange({ beehiivPublicationId: PUB, sendOwner: "ombak" }, { sendOwner: "beehiiv" }).sendOwner, "beehiiv");
 	});
 
