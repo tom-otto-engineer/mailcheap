@@ -63,6 +63,13 @@ const newsletterSchema = new mongoose.Schema(
 		// When its emails moved from beehiiv to Ombak (set_send_owner). From then on, who unsubscribes on beehiiv, from an
 		// old email's link, is unsubscribed here each day (lib/beehiiv-sync.js).
 		cutoverAt: { type: Date },
+		// The copy of its beehiiv list (lib/beehiiv-sync.js): the import its rows count under, when the run in progress
+		// started, and the last finished run's report (its counts on both sides and how they differ).
+		beehiivSync: {
+			importId: { type: mongoose.Schema.Types.ObjectId },
+			runningSince: { type: Date },
+			last: { type: mongoose.Schema.Types.Mixed },
+		},
 		description: { type: String, trim: true },
 		socialLinks: [{ type: String, trim: true }],
 		// The archive's author page; the author's name is fromName.

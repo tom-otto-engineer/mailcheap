@@ -91,6 +91,15 @@ const contactSchema = new mongoose.Schema(
 			count: { type: Number },
 			since: { type: Date },
 		},
+		// A reader of a newsletter moving from beehiiv, as its daily copy last saw them there (lib/beehiiv-sync.js): their
+		// status and ID on beehiiv, how they signed up, their referral code, and the run that saw them.
+		beehiiv: {
+			status: { type: String },
+			id: { type: String },
+			channel: { type: String },
+			referralCode: { type: String },
+			seenAt: { type: Date },
+		},
 		// From a CSV import: engagement on the previous platform, so sends reach the most engaged first.
 		imported: {
 			emailsReceived: { type: Number },
