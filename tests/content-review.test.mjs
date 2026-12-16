@@ -447,12 +447,15 @@ describe("the content check before a send", () => {
 	test("past the classifier's budget, new content waits for an admin while content already checked still goes out", async () => {
 		answer = "clean";
 		const user = await customer("review-budget@example.com");
-		// The same body twice: a check is reused for the same content (and the issue key then keeps its readers from
-		// getting it twice).
+		// The same body twice: a check is reused for the same content. Its issue key keeps the first readers from getting
+		// it twice, so the second send is for a reader who joined in between.
 		const body = "<p>Hello</p><p>Weekly notes, checked once</p>";
 		const checked = await draft(user, "Weekly notes", body);
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(checked, {})), { ok: true });
 		await exhaust(m.review.CLASSIFIER_CHECKS, user);
+		await as(user, () =>
+			m.contacts.importContacts({ newsletterId: user.newsletterId, consent: true, rows: [{ email: "late-reader@review-budget.example.org", status: "active" }] })
+		);
 
 		const again = await draft(user, "Weekly notes", body);
 		const requestsBefore = openaiRequests.length;
@@ -461,6 +464,7 @@ describe("the content check before a send", () => {
 		const reused = await load(user, again);
 		assert.equal(reused.status, "sending", "the same content goes out");
 		assert.equal(String(reused.review.reusedFrom), checked);
+		assert.equal(await countMessages(user, again), 1, "only to the reader who hasn't had it");
 		assert.equal(openaiRequests.length, requestsBefore, "without asking OpenAI again");
 
 		const fresh = await draft(user, "Something new");
