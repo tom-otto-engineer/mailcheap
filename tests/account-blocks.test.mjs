@@ -7,7 +7,7 @@ import { getEventPlan } from "../lib/email-event-rules.js";
 import { formatDate } from "../lib/format.js";
 import { getClickUrl, getOpenUrl } from "../lib/tracking.js";
 import { createUnsubscribeToken } from "../lib/unsubscribe.js";
-import { activate, addAuthor, anonymous, as, callApi, catchNotFound, catchRedirect, form, jsonRequest, platformEmails, signIn, startTestApp } from "./helpers/app.mjs";
+import { activate, addAuthor, anonymous, as, callApi, catchNotFound, catchRedirect, form, jsonRequest, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
 import { sent as sesEmails } from "./stubs/ses.mjs";
@@ -170,6 +170,7 @@ before(async () => {
 		unsubscribeRoute: await import("../app/api/unsubscribe/route.js"),
 		confirm: await import("../app/confirm/actions.js"),
 		blocks: await import("../lib/account-blocks.js"),
+		holds: await import("../lib/newsletter-holds.js"),
 		health: await import("../lib/account-health.js"),
 		events: await import("../lib/email-events.js"),
 		scheduling: await import("../lib/scheduling.js"),
@@ -185,6 +186,77 @@ before(async () => {
 });
 
 after(() => app?.stop());
+
+describe("a self-hosted server holds the newsletter a spam signal came from", () => {
+	const selfHosted = (run) => withEnv({ MAILCHEAP_CLOUD: "" }, run);
+	const loadNewsletter = (user, id) => m.Newsletter.findOne({ accountId: user.accountId, _id: id }).lean();
+
+	// A second newsletter of the same account, and a send going out from each.
+	async function twoNewsletters(email) {
+		const user = await customer(email, { contacts: 0 });
+		const other = await m.Newsletter.create({
+			accountId: user.accountId,
+			name: `${user.slug} other`,
+			slug: `${user.slug}-other`,
+			fromEmail: `hello@${user.slug}-other.mailcheapmail.com`,
+		});
+		const sending = async (newsletterId) => {
+			const id = await draft({ ...user, newsletterId });
+			await m.Campaign.updateOne({ accountId: user.accountId, _id: id }, { $set: { newsletterId, status: "sending" } });
+			return id;
+		};
+		return { user, otherId: String(other._id), mine: await sending(user.newsletterId), theirs: await sending(String(other._id)) };
+	}
+
+	test("a spam trap holds its newsletter's sends, and the account's other newsletter keeps sending", async () => {
+		const { user, otherId, mine, theirs } = await twoNewsletters("holdtrap@example.com");
+		const [hard] = await sentMessages(user, 1);
+		await selfHosted(() => event(user, hard, { type: "bounce", bounce: "hard", reason: "550 5.1.1 This address is a spam trap" }));
+
+		assert.equal((await loadAccount(user)).status, "active", "the account isn't blocked");
+		const held = await loadNewsletter(user, user.newsletterId);
+		assert.equal(held.sendingHold.by, "trap");
+		assert.ok(held.sendingHold.at);
+		assert.equal((await loadNewsletter(user, otherId)).sendingHold?.at, undefined);
+		const paused = await loadCampaign(user, mine);
+		assert.deepEqual([paused.status, paused.pauseCode], ["paused", "newsletter_held"]);
+		assert.equal((await loadCampaign(user, theirs)).status, "sending");
+
+		await assert.rejects(
+			selfHosted(() => m.sending.queueCampaign({ accountId: String(user.accountId), campaignId: mine })),
+			(error) => error.code === "newsletter_held"
+		);
+		assert.equal((await loadCampaign(user, mine)).status, "paused", "a held newsletter's send doesn't resume");
+
+		assert.equal(await m.holds.releaseNewsletterHold(user.accountId, user.newsletterId), true);
+		assert.equal(await m.holds.releaseNewsletterHold(user.accountId, user.newsletterId), false);
+		const released = await loadNewsletter(user, user.newsletterId);
+		assert.equal(released.sendingHold?.at, undefined);
+		assert.ok(released.sendingHoldReleasedAt);
+		assert.equal((await loadCampaign(user, mine)).status, "paused", "its owner resumes the send");
+	});
+
+	test("bounces past the block level hold only the newsletter they came from", async () => {
+		const { user, otherId, mine, theirs } = await twoNewsletters("holdrates@example.com");
+		const at = new Date(Date.now() - 3_600_000);
+		await sendsAt(user, { at, sent: 200, bounced: 40 });
+		await sendsAt({ ...user, newsletterId: otherId }, { at, sent: 200, bounced: 0 });
+		const result = await selfHosted(() => m.health.checkAccountHealth(user.accountId, { isUrgent: true }));
+
+		assert.equal(result.level, "block");
+		assert.equal((await loadAccount(user)).status, "active");
+		assert.equal((await loadNewsletter(user, user.newsletterId)).sendingHold.by, "rates");
+		assert.equal((await loadNewsletter(user, otherId)).sendingHold?.at, undefined);
+		assert.equal((await loadCampaign(user, mine)).pauseCode, "newsletter_held");
+		assert.equal((await loadCampaign(user, theirs)).status, "sending");
+
+		// Released, the same bounces are settled: only emails sent from then on count.
+		await m.holds.releaseNewsletterHold(user.accountId, user.newsletterId);
+		const after = await selfHosted(() => m.health.checkAccountHealth(user.accountId, { isUrgent: true }));
+		assert.equal(after.level, null);
+		assert.equal((await loadNewsletter(user, user.newsletterId)).sendingHold?.at, undefined);
+	});
+});
 
 describe("what blocks an account", () => {
 	test("a hard bounce from a spam trap, at once: the admins get the address, the owner the reason", async () => {
