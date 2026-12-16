@@ -101,12 +101,14 @@ test("the dashboard counts the hourly limits of what costs something each call",
 			"export_contacts",
 			"get_summary",
 			"preview_campaign_cleanup",
+			"release_newsletter_hold",
+			"save_sponsorship",
 			"tag_contacts",
 			"untag_contacts",
 			"update_campaign_archive",
 			"update_contacts_status",
 		],
-		"drafts, authors, web pages, segments, fields, tags, statuses, keys, deletes, contacts brought back, exports, counts and summaries stay inside Ombak"
+		"drafts, authors, web pages, segments, fields, tags, statuses, keys, deletes, contacts brought back, exports, counts, summaries, sponsorships and released holds stay inside Ombak"
 	);
 	const imports = m.registry.getAction("import_contacts");
 	assert.equal(imports.limitDashboard({}), true, "a file's first chunk counts");

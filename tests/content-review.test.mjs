@@ -447,11 +447,14 @@ describe("the content check before a send", () => {
 	test("past the classifier's budget, new content waits for an admin while content already checked still goes out", async () => {
 		answer = "clean";
 		const user = await customer("review-budget@example.com");
-		const checked = await draft(user, "Weekly notes");
+		// The same body twice: a check is reused for the same content (and the issue key then keeps its readers from
+		// getting it twice).
+		const body = "<p>Hello</p><p>Weekly notes, checked once</p>";
+		const checked = await draft(user, "Weekly notes", body);
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(checked, {})), { ok: true });
 		await exhaust(m.review.CLASSIFIER_CHECKS, user);
 
-		const again = await draft(user, "Weekly notes");
+		const again = await draft(user, "Weekly notes", body);
 		const requestsBefore = openaiRequests.length;
 		const emailsBefore = platformEmails.length;
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(again, {})), { ok: true });
