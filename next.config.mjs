@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { withBotId } from "botid/next/config";
 
 // No script-src: Next.js's inline scripts would need per-request nonces, which archive pages can't have
@@ -32,6 +33,32 @@ const EMBED_HEADERS = [
 	...SECURITY_HEADERS.filter(({ key }) => key !== "Content-Security-Policy" && key !== "X-Frame-Options"),
 ];
 
+// The Cloudflare build (open-next.config.ts sets CLOUDFLARE_WORKERS) leaves out packages that can't or don't run on
+// Workers, each a stand-in in lib/cloudflare: the Worker's startup has to stay under Cloudflare's CPU limit, and every
+// megabyte of code adds to it.
+const CLOUDFLARE_STUBS = process.env.CLOUDFLARE_WORKERS
+	? {
+			"@vercel/blob$": "./lib/cloudflare/vercel-blob.js",
+			kysely$: "./lib/cloudflare/kysely.js",
+			"@better-auth/kysely-adapter$": "./lib/cloudflare/kysely.js",
+		}
+	: {};
+
+// In the Cloudflare build these load from node_modules once, bundled by OpenNext, instead of a copy in each of
+// webpack's server layers: about 1.5 MB less code at the Worker's startup. Plain server libraries, with no React in
+// them. Not tldts or jose: as externals, every request failed in the proxy (proxy.js) on Workers.
+const CLOUDFLARE_EXTERNAL_PACKAGES = process.env.CLOUDFLARE_WORKERS
+	? [
+			"stripe",
+			"marked",
+			"@aws-sdk/client-sesv2",
+			"@aws-sdk/client-cloudfront",
+			"@upstash/redis",
+			"@upstash/qstash",
+			"@upstash/ratelimit",
+		]
+	: [];
+
 // MailCheap Cloud's marketing site extends the shared pages through these two modules. Where its files exist they
 // take the defaults' place; the open source has none of them (tests/setup/hooks.mjs resolves the same way).
 const SITE_EXTENSIONS = Object.entries({
@@ -42,6 +69,7 @@ const SITE_EXTENSIONS = Object.entries({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	poweredByHeader: false,
+	serverExternalPackages: CLOUDFLARE_EXTERNAL_PACKAGES,
 	turbopack: { resolveAlias: Object.fromEntries(SITE_EXTENSIONS) },
 	// Same aliases for webpack, which the Cloudflare build uses (see open-next.config.ts). Left off on Vercel,
 	// which builds with Turbopack.
@@ -49,7 +77,15 @@ const nextConfig = {
 		? {}
 		: {
 				webpack(config) {
-					config.resolve.alias = { ...config.resolve.alias, ...Object.fromEntries(SITE_EXTENSIONS) };
+					const stubs = Object.entries(CLOUDFLARE_STUBS).map(([name, target]) => [
+						name,
+						fileURLToPath(new URL(target, import.meta.url)),
+					]);
+					config.resolve.alias = {
+						...config.resolve.alias,
+						...Object.fromEntries(SITE_EXTENSIONS),
+						...Object.fromEntries(stubs),
+					};
 					return config;
 				},
 			}),
