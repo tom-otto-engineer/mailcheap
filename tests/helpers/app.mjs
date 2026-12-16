@@ -111,7 +111,7 @@ export function answerTelegram(answer) {
 	telegramAnswer = answer;
 }
 
-// MailCheap Cloud by default; a self-hosted server with { MAILCHEAP_CLOUD: "" }.
+// Ombak Cloud by default; a self-hosted server with { MAILCHEAP_CLOUD: "" }.
 export async function startTestApp(env = {}) {
 	const mongo = await startMongo();
 	Object.assign(process.env, {
