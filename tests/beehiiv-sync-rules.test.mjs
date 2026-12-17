@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import { describe, test } from "node:test";
 import {
 	getDrift,
 	getPageUrl,
+	getSubscriptionUrl,
 	getSyncMode,
 	getUnsubscribeFilter,
+	getWebhookSecrets,
 	isSyncConfigured,
 	isSyncDue,
 	isSyncFresh,
+	isWebhookSigned,
 	readMirrorPage,
 	readPage,
 	readSyncJob,
+	readWebhookEvent,
 	toMirrorRow,
 } from "../lib/beehiiv-sync-rules.js";
 
@@ -192,5 +197,68 @@ describe("copying beehiiv's whole list before a cutover", () => {
 		assert.equal(isSyncFresh(finished(25), now), false);
 		assert.equal(isSyncFresh(finished(2, "unsubscribes"), now), false);
 		assert.equal(isSyncFresh({}, now), false);
+	});
+});
+
+describe("beehiiv's webhooks", () => {
+	const KEY = Buffer.from("a test signing key, 32 bytes long").toString("base64");
+	const SECRET = `whsec_${KEY}`;
+	const SUBSCRIPTION = "sub_00000000-0000-4000-8000-000000000002";
+	const NOW = Date.parse("2026-12-17T10:00:00Z");
+	const hmac = (key, text) => crypto.createHmac("sha256", Buffer.from(key, "base64")).update(text).digest("base64");
+	const body = JSON.stringify({ event_type: "subscription.created", uid: "evt_1", data: { id: SUBSCRIPTION, publication_id: PUB, email: "reader@example.com" } });
+	const sign = (overrides = {}) => {
+		const call = { id: "msg_1", timestamp: String(NOW / 1000), body, ...overrides };
+		return { ...call, signature: `v1,${hmac(KEY, `${call.id}.${call.timestamp}.${call.body}`)}`, secrets: [SECRET], hmac, now: NOW };
+	};
+
+	test("one signing secret per publication, separated by commas", () => {
+		assert.deepEqual(getWebhookSecrets({ BEEHIIV_WEBHOOK_SECRET: ` ${SECRET}, whsec_other ,` }), [SECRET, "whsec_other"]);
+		assert.deepEqual(getWebhookSecrets({}), []);
+	});
+
+	test("a call signed with the endpoint's secret passes", () => {
+		assert.equal(isWebhookSigned(sign()), true);
+	});
+
+	test("any of the secrets will do, and any of the signatures in the header", () => {
+		const call = sign();
+		assert.equal(isWebhookSigned({ ...call, secrets: ["whsec_b3RoZXI=", SECRET] }), true);
+		assert.equal(isWebhookSigned({ ...call, signature: `v1,bm90IGl0 ${call.signature}` }), true);
+	});
+
+	test("a changed body, another secret, or a missing header is refused", () => {
+		const call = sign();
+		assert.equal(isWebhookSigned({ ...call, body: body.replace("reader@", "other@") }), false);
+		assert.equal(isWebhookSigned({ ...call, secrets: ["whsec_b3RoZXI="] }), false);
+		assert.equal(isWebhookSigned({ ...call, secrets: [] }), false);
+		assert.equal(isWebhookSigned({ ...call, signature: null }), false);
+		assert.equal(isWebhookSigned({ ...call, id: null }), false);
+		assert.equal(isWebhookSigned({ ...call, signature: call.signature.replace("v1,", "v2,") }), false);
+	});
+
+	test("a call older or newer than five minutes is refused", () => {
+		assert.equal(isWebhookSigned(sign({ timestamp: String(NOW / 1000 - 301) })), false);
+		assert.equal(isWebhookSigned(sign({ timestamp: String(NOW / 1000 + 301) })), false);
+		assert.equal(isWebhookSigned(sign({ timestamp: String(NOW / 1000 - 299) })), true);
+		assert.equal(isWebhookSigned(sign({ timestamp: "soon" })), false);
+	});
+
+	test("a subscription's event names what to read again from beehiiv", () => {
+		assert.deepEqual(readWebhookEvent(JSON.parse(body)), { type: "subscription.created", subscriptionId: SUBSCRIPTION, publicationId: PUB });
+	});
+
+	test("other events, and IDs that aren't beehiiv's, are left alone", () => {
+		assert.equal(readWebhookEvent(null), null);
+		assert.equal(readWebhookEvent({ event_type: "post.sent", data: { id: SUBSCRIPTION, publication_id: PUB } }), null);
+		assert.equal(readWebhookEvent({ event_type: "subscription.deleted", data: { id: "sub_1/../../x", publication_id: PUB } }), null);
+		assert.equal(readWebhookEvent({ event_type: "subscription.deleted", data: { id: SUBSCRIPTION, publication_id: "pub_x" } }), null);
+		assert.equal(readWebhookEvent({ event_type: "subscription.deleted" }), null);
+	});
+
+	test("the subscription is read with its custom fields and engagement", () => {
+		const url = new URL(getSubscriptionUrl(PUB, SUBSCRIPTION));
+		assert.equal(url.pathname.endsWith(`/publications/${PUB}/subscriptions/${SUBSCRIPTION}`), true);
+		assert.deepEqual(url.searchParams.getAll("expand[]"), ["stats", "custom_fields"]);
 	});
 });

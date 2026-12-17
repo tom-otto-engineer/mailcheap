@@ -24,6 +24,7 @@ import ButtonCopy from "@/components/ButtonCopy";
 import ButtonEditContact from "@/components/ButtonEditContact";
 import ButtonEditTags from "@/components/ButtonEditTags";
 import ButtonMergeTag from "@/components/ButtonMergeTag";
+import CardContactSignup from "@/components/CardContactSignup";
 import CardLocation from "@/components/CardLocation";
 import CardSettings from "@/components/CardSettings";
 import CardStat from "@/components/CardStat";
@@ -155,7 +156,7 @@ export default async function ContactPage({ params, searchParams }) {
 					</div>
 				</div>
 
-				<TabsPage tabs={CONTACT_TABS} style={{ "--stagger": 3 }}>
+				<TabsPage tabs={CONTACT_TABS} defaultValue={query.emails ? "activity" : "about"} style={{ "--stagger": 3 }}>
 					<PanelTab value="activity">
 						<section aria-label="Activity" className="rounded-xl bg-card shadow-border">
 							<ol className="flex flex-col p-4">
@@ -201,8 +202,13 @@ export default async function ContactPage({ params, searchParams }) {
 								{contact.confirmedAt && <Property label="Confirmed">{formatDate(contact.confirmedAt, timeZone)}</Property>}
 								<Property label="Last click">{formatDate(contact.lastClickAt, timeZone) ?? <TextEmpty label="Never" />}</Property>
 								{hasImportedNumbers(contact.imported) && <Property label="Before Ombak">{describeImported(contact.imported)}</Property>}
+								<Property label="Tags">
+									{details.tags.length > 0 ? <span className="truncate">{details.tags.join(", ")}</span> : <TextEmpty label="None" />}
+								</Property>
 							</dl>
 						</section>
+
+						<CardContactSignup contact={contact} timeZone={timeZone} />
 
 						{(segments.hasAny || otherNewsletters.length > 0) && (
 							<div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
@@ -596,8 +602,8 @@ function formatMoment(value, timeZone) {
 }
 
 const CONTACT_TABS = [
-	{ value: "activity", icon: History, label: "Activity" },
 	{ value: "about", icon: UserRound, label: "About" },
+	{ value: "activity", icon: History, label: "Activity" },
 	{ value: "fields", icon: TagsIcon, label: "Fields and tags" },
 ];
 

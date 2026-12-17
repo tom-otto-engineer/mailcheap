@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { Types } from "mongoose";
 import { after, before, describe, test } from "node:test";
 import { createConfirmToken } from "../lib/confirmation.js";
 import { formatDate } from "../lib/format.js";
@@ -164,6 +165,8 @@ describe("signup limits by plan", () => {
 					kind: "welcome",
 					accountId: user.accountId,
 					newsletterId: user.newsletterId,
+					// Each to its own reader, as real ones are: one welcome email per contact is a unique index (models/Message.js).
+					contactId: new Types.ObjectId(),
 					email: `earlier-${from + index}@example.org`,
 					status: "delivered",
 				}))
@@ -227,6 +230,7 @@ describe("every way in", () => {
 				kind: "welcome",
 				accountId: user.accountId,
 				newsletterId: user.newsletterId,
+				contactId: new Types.ObjectId(),
 				email: `skipped${index}@example.org`,
 				status: "skipped",
 				error: PAUSED_REASON,

@@ -136,5 +136,5 @@ test("the help center says what New asks, and how a draft kept for it works as a
 	assert.match(text, /Start a draft with New, on the Campaigns page\./);
 	assert.match(text, /Once you have a campaign, New asks how to start: Blank, or Copy a campaign, which lists your campaigns, sent or not\./);
 	assert.match(text, /The one\s+you pick opens as a new draft with its subject, followed by \(copy\), its preview text, its content and its author\./);
-	assert.match(text, /keep a draft with its sections and your sign-off, and copy it each time: New, then\s+Copy a campaign\./);
+	assert.match(text, /write it once with its sections and your sign-off, then pick\s*Use as template in its\s*⋯\s*menu\. New then offers\s*Template, which starts a\s+new issue from a copy of it, with an empty subject\./);
 });

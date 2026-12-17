@@ -21,6 +21,7 @@ import { countActivity } from "@/lib/segment-queries";
 import { ACTIVITY_DAYS, compileSegment, describeSegment } from "@/lib/segments";
 import { findInNewsletters, getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
 import { isObjectIdString } from "@/lib/validation";
+import { TIME_ZONE_COOKIE, resolveTimeZone } from "@/lib/time-zone";
 import Campaign from "@/models/Campaign";
 import Segment from "@/models/Segment";
 
@@ -42,6 +43,7 @@ export default async function SegmentPage({ params, searchParams }) {
 	const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
 	const fields = getFieldOptions(account);
 	const columns = readContactColumns(cookieStore.get(CONTACT_COLUMNS_COOKIE)?.value, fields);
+	const timeZone = resolveTimeZone(cookieStore.get(TIME_ZONE_COOKIE)?.value);
 	const conditions = compileSegment(segment);
 	const [{ contacts, counts, totalAll, total }, activity, list, tags, sources, campaigns] = await Promise.all([
 		findContactsPage(account, { newsletterId, page, segmentFilter: { $and: [conditions] }, ...toListQuery(filters) }),
@@ -117,7 +119,7 @@ export default async function SegmentPage({ params, searchParams }) {
 							counts={counts}
 							contacts={contacts.map(({ _id, status, tags: contactTags }) => ({ id: String(_id), status, tags: contactTags ?? [] }))}
 						>
-							<TableContacts contacts={contacts} fields={fields} columns={columns} />
+							<TableContacts contacts={contacts} fields={fields} columns={columns} timeZone={timeZone} />
 							<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} />
 						</ProviderContactSelection>
 					)}
