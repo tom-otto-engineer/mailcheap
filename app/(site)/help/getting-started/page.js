@@ -126,7 +126,8 @@ export default function GettingStartedPage() {
 				{BAR_DAYS.week} days, and each month over longer periods. Over the last 24 hours, Now marks the hour you&apos;re in. Then come
 				where the
 				period&apos;s signups came from (each source with how many of them are still active, and their UTM sources when the
-				signup form or the API recorded one), and, for periods of days, a table of each day: who subscribed, who left, the
+				signup form or the API recorded one), how readers from each source and UTM source open and click (the share of all the
+				emails you sent them they opened, Apple&apos;s automatic opens included, and clicked), and, for periods of days, a table of each day: who subscribed, who left, the
 				change, the subscribers at the day&apos;s end and the issue it sent. Then come your latest campaigns.
 				{isCloud() && " With a plan, the overview ends on how much of your plan you've used this month."} The API and AI assistants
 				get the same numbers, for any of these periods.

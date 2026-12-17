@@ -12,6 +12,7 @@ test("app-domain archive paths move to the newsletter's shared subdomain", () =>
 		["/archive/monthly/authors/jane-doe", "", "https://monthly.mailcheapmail.com/authors/jane-doe"],
 		["/archive/monthly/sitemap", "", "https://monthly.mailcheapmail.com/sitemap.xml"],
 		["/archive/monthly/robots", "", "https://monthly.mailcheapmail.com/robots.txt"],
+		["/archive/monthly/feed", "", "https://monthly.mailcheapmail.com/feed.xml"],
 	];
 	for (const [pathname, search, expected] of cases) assert.equal(getArchiveHostUrl(pathname, search, shared), expected, pathname);
 	assert.equal(getArchiveHostUrl("/archive/weekly/p/x", "", null), null, "without SHARED_DOMAIN the archive stays on the app");

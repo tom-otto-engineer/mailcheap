@@ -11,7 +11,7 @@ const NOT_FOUND_PATH = "/_not-on-this-server";
 // without a session, or every form it checks would look sent by a bot.
 const BOTID_PATH_PREFIX = "/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/";
 
-// Reachable without a session: recipients, mail providers, AWS, Stripe, QStash, Vercel Cron, API-key
+// Reachable without a session: recipients, sponsors with their report link, mail providers, AWS, Stripe, QStash, Vercel Cron, API-key
 // and OAuth clients (REST and MCP, OAuth discovery), the docs, the help center, their search index and
 // uptime checks. The consent page checks the session itself, so a signed-out visitor goes to sign-in with
 // the app's request.
@@ -41,6 +41,7 @@ const PUBLIC_PATHS = [
 	/^\/api\/views$/,
 	/^\/summary\/[A-Za-z0-9_.-]+$/,
 	/^\/api\/summary\/unsubscribe$/,
+	/^\/sponsor\/[A-Za-z0-9_.-]+$/,
 	/^\/embed\.js$/,
 	/^\/embed\/[^/]+(\/done)?$/,
 	/^\/api\/embed\/[^/]+$/,
@@ -84,6 +85,7 @@ export async function proxy(request) {
 		if (pathname === "/") return rewriteTo(request, `/archive/${archiveSlug}`);
 		if (pathname === "/sitemap.xml") return rewriteTo(request, `/archive/${archiveSlug}/sitemap`);
 		if (pathname === "/robots.txt") return rewriteTo(request, `/archive/${archiveSlug}/robots`);
+		if (pathname === "/feed.xml") return rewriteTo(request, `/archive/${archiveSlug}/feed`);
 		const issueSlug = ISSUE_PATH_PATTERN.exec(pathname)?.[1];
 		if (issueSlug) return rewriteTo(request, `/archive/${archiveSlug}/p/${issueSlug}`);
 		const authorSlug = AUTHOR_PATH_PATTERN.exec(pathname)?.[1];

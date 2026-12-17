@@ -6,6 +6,7 @@ import BannerUsage from "@/components/BannerUsage";
 import ButtonPeriod from "@/components/ButtonPeriod";
 import CardPublicationSummary from "@/components/CardPublicationSummary";
 import CardSignupSources from "@/components/CardSignupSources";
+import CardSourceEngagement from "@/components/CardSourceEngagement";
 import CardUsage from "@/components/CardUsage";
 import ChartSends from "@/components/ChartSends";
 import ChartSubscribers from "@/components/ChartSubscribers";
@@ -27,7 +28,7 @@ import { getSharedDomain } from "@/lib/config";
 import { formatNumber, formatSigned } from "@/lib/format";
 import { ADD_NEWSLETTER_PATH } from "@/lib/newsletters";
 import { getEmailStats, getSends, getSubscriberHistory } from "@/lib/overview-data";
-import { getIssuesByDay, getSignupSources } from "@/lib/overview-more";
+import { getIssuesByDay, getSignupSources, getSourceEngagement } from "@/lib/overview-more";
 import { getGrowthRows, getRecentPosts } from "@/lib/publication-summary";
 import { buildGrowthBars, lastPostPerformance, periodRates, relativeChange } from "@/lib/publication-summary-rules";
 import { findSponsorships, formatMoney, totalSponsorships } from "@/lib/sponsorships";
@@ -131,6 +132,14 @@ export default async function OverviewPage({ searchParams }) {
 							<div className={fades}>
 								<Suspense key={`sources-${selectedId}`} fallback={<Skeleton className="h-56 w-full rounded-2xl" />}>
 									<SectionSources accountId={accountId} newsletterId={selected._id} timeZone={timeZone} period={period} points={points} />
+								</Suspense>
+							</div>
+						</Section>
+
+						<Section aria-label="Opens and clicks by source" stagger={3}>
+							<div className={fades}>
+								<Suspense key={`engagement-${selectedId}`} fallback={<Skeleton className="h-56 w-full rounded-2xl" />}>
+									<SectionSourceEngagement accountId={accountId} newsletterId={selected._id} />
 								</Suspense>
 							</div>
 						</Section>
@@ -350,6 +359,11 @@ async function SectionEarnings({ account, newsletterId, timeZone, period, points
 async function SectionSources({ accountId, newsletterId, timeZone, period, points }) {
 	const { sources, utmSources } = await getSignupSources({ accountId, newsletterId, since: periodStart(points, timeZone), until: points.end });
 	return <CardSignupSources sources={sources} utmSources={utmSources} span={period.span} />;
+}
+
+async function SectionSourceEngagement({ accountId, newsletterId }) {
+	const { channels, utmSources } = await getSourceEngagement({ accountId, newsletterId });
+	return <CardSourceEngagement channels={channels} utmSources={utmSources} />;
 }
 
 // The current period's days, newest first: the subscribers chart's numbers, which come from the same query.

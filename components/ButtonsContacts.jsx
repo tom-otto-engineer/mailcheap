@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, ChartPie, Download, Loader2, MoreHorizontal, Plus, Rows3 } from "lucide-react";
+import { ArrowUpRight, BookOpen, ChartPie, Download, Loader2, MoreHorizontal, Plus, Rows3, UserMinus } from "lucide-react";
 import { exportContacts } from "@/app/(app)/contacts/actions";
 import DialogAddContacts from "@/components/DialogAddContacts";
 import DialogContactFields from "@/components/DialogContactFields";
@@ -111,6 +111,12 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 					<DropdownMenuItem onSelect={() => openFromMenu("fields")} className={cn("sm:hidden", !canWrite && "hidden")}>
 						<Rows3 />
 						Contact fields
+					</DropdownMenuItem>
+					<DropdownMenuItem asChild>
+						<Link href="/contacts/stopped">
+							<UserMinus />
+							Unsubscribes and bounces
+						</Link>
 					</DropdownMenuItem>
 					{hasContacts && isAdmin && (
 						<DropdownMenuItem onSelect={download} disabled={count === 0 || isExporting}>

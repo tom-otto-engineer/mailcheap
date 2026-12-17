@@ -174,7 +174,10 @@ export default function SendingPage() {
 				or its status, or remove it, from its row. Members and viewers see the list, with each sponsor&apos;s clicks. The overview shows what sponsors paid for the period&apos;s issues and what&apos;s coming up. An app that
 				sells sponsorships can send them with the API&apos;s save_sponsorship, again and again with its own ID for each. To put
 				a sponsor&apos;s ad in an issue, type <kbd>/</kbd> in the editor and pick{" "}
-				<Link href={getHelpHref("writing", "sponsor")}>Sponsor</Link>.
+				<Link href={getHelpHref("writing", "sponsor")}>Sponsor</Link>. Each sponsor&apos;s row has a report link to copy and send
+				them: a page that opens without signing in and shows the issue it ran in, how many inboxes it reached, its opens and the
+				clicks on the sponsor&apos;s links, real (bots and link scanners left out) and raw, with each link. It shows no readers, and
+				removing the sponsor ends the link.
 			</p>
 
 			<h2 id="first-send">First sends in steps</h2>
