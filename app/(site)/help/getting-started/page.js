@@ -1,3 +1,4 @@
+import { COMPARED_POSTS } from "@/lib/publication-summary-rules";
 import Link from "next/link";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
@@ -105,7 +106,11 @@ export default function GettingStartedPage() {
 			<h2 id="overview">The overview</h2>
 			<p>
 				The <LinkApp href="/">overview</LinkApp> shows how the newsletter that&apos;s open is doing over a period, the last{" "}
-				{PERIOD_DAYS} days at first: the emails it sent, the share delivered, opened and clicked, bounces and spam complaints, each
+				{PERIOD_DAYS} days at first. At the top: its active subscribers, open rate, click-to-open rate and sponsor earnings, each
+				with its change from the period before; each day&apos;s signups and unsubscribes, with a dot on the days a post went out;
+				and its last post: hours since it went out, its rank by open rate among the last {COMPARED_POSTS} posts, and its
+				recipients, open, click-to-open and unsubscribe rates next to the average of the {COMPARED_POSTS} posts before it. While
+				beehiiv still sends a newsletter moving from it, its posts and rates come from beehiiv. Then come the emails it sent, the share delivered, opened and clicked, bounces and spam complaints, each
 				next to the period before, and its subscribers day by day, or hour by hour over {BAR_DAYS.hour} days or less, with the period
 				before as a dashed line. Opened from the sidebar, the overview starts on the last {PERIOD_DAYS} days.
 			</p>
@@ -119,7 +124,7 @@ export default function GettingStartedPage() {
 				Below, a chart shows the issues and welcome emails sent over the same period, in front of the period before&apos;s, in your
 				timezone: a bar for each hour over {BAR_DAYS.hour} days or less, each day up to {BAR_DAYS.day} days, each week up to{" "}
 				{BAR_DAYS.week} days, and each month over longer periods. Over the last 24 hours, Now marks the hour you&apos;re in. Then come
-				the last issue sent by email, with its open and click-to-open rates next to the average of the issues before it, where the
+				where the
 				period&apos;s signups came from (each source with how many of them are still active, and their UTM sources when the
 				signup form or the API recorded one), and, for periods of days, a table of each day: who subscribed, who left, the
 				change, the subscribers at the day&apos;s end and the issue it sent. Then come your latest campaigns.

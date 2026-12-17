@@ -15,18 +15,19 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { describeAcquisition } from "@/lib/acquisition";
 import { getColumnOptions } from "@/lib/contact-columns";
 import { contactFieldValues, formatFieldValue } from "@/lib/contact-fields";
 import { getSourceLabel } from "@/lib/contact-filters";
 import { UNDELIVERABLE_LABELS } from "@/lib/contact-status";
 import { CONTACTS_PAGE_SIZE } from "@/lib/contacts";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { gravatarHash } from "@/lib/gravatar";
 
 // A page of contacts, each opening its own page, with its menu, and a box to select it (ProviderContactSelection).
 // fields: the account's own, which the menu edits. columns: the extra columns picked in the Columns menu
 // (lib/contact-columns.js), shown on wide screens.
-export default function TableContacts({ contacts, fields, columns = [] }) {
+export default function TableContacts({ contacts, fields, columns = [], timeZone }) {
 	const columnOptions = getColumnOptions(fields).map(({ id, label }) => ({ id, label }));
 	return (
 		<div style={{ "--stagger": 1 }} className="overflow-hidden rounded-xl shadow-border animate-enter">
@@ -44,9 +45,10 @@ export default function TableContacts({ contacts, fields, columns = [] }) {
 								{column.label}
 							</TableHead>
 						))}
+						<TableHead className="hidden xl:table-cell">Acquisition source</TableHead>
 						<TableHead className="hidden text-right lg:table-cell">Opens</TableHead>
 						<TableHead className="hidden text-right lg:table-cell">Clicks</TableHead>
-						<TableHead className="hidden text-right sm:table-cell">Added</TableHead>
+						<TableHead className="hidden text-right sm:table-cell">Subscribed on</TableHead>
 						<TableHead className="w-12 pr-2 text-right">
 							<MenuContactColumns options={columnOptions} shown={columns.map((column) => column.id)} />
 						</TableHead>
@@ -83,10 +85,13 @@ export default function TableContacts({ contacts, fields, columns = [] }) {
 									{columnValue(contact, column) ?? <TextEmpty />}
 								</TableCell>
 							))}
+							<TableCell className="hidden max-w-56 truncate text-muted-foreground xl:table-cell" title={describeAcquisition(contact) ?? undefined}>
+								{describeAcquisition(contact) ?? <TextEmpty />}
+							</TableCell>
 							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "opens", "openRate")}</TableCell>
 							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "clicks", "clickRate")}</TableCell>
 							<TableCell className="hidden text-right text-muted-foreground sm:table-cell">
-								{formatDate(contact.subscribedAt) ?? <TextEmpty />}
+								{formatDateTime(contact.subscribedAt, timeZone) ?? <TextEmpty />}
 							</TableCell>
 							<TableCell className="pr-2 text-right">
 								<MenuContact
