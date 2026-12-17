@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChevronRight, Newspaper, Plus } from "lucide-react";
 import BannerUsage from "@/components/BannerUsage";
 import ButtonPeriod from "@/components/ButtonPeriod";
-import CardLastIssue from "@/components/CardLastIssue";
+import CardPublicationSummary from "@/components/CardPublicationSummary";
 import CardSignupSources from "@/components/CardSignupSources";
 import CardUsage from "@/components/CardUsage";
 import ChartSends from "@/components/ChartSends";
@@ -27,7 +27,9 @@ import { getSharedDomain } from "@/lib/config";
 import { formatNumber, formatSigned } from "@/lib/format";
 import { ADD_NEWSLETTER_PATH } from "@/lib/newsletters";
 import { getEmailStats, getSends, getSubscriberHistory } from "@/lib/overview-data";
-import { getIssuesByDay, getLastIssue, getSignupSources } from "@/lib/overview-more";
+import { getIssuesByDay, getSignupSources } from "@/lib/overview-more";
+import { getGrowthRows, getRecentPosts } from "@/lib/publication-summary";
+import { buildGrowthBars, lastPostPerformance, periodRates, relativeChange } from "@/lib/publication-summary-rules";
 import { findSponsorships, formatMoney, totalSponsorships } from "@/lib/sponsorships";
 import { buildSendBars, getBarUnit, getPeriodPoints, readPeriod } from "@/lib/overview-series";
 import { getAccountPlan } from "@/lib/plans";
@@ -35,7 +37,7 @@ import { getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter
 import { findAccountDomains } from "@/lib/sender";
 import { getOwnDomainNudge, isOwnDomainNudgeShown } from "@/lib/sender-rules";
 import { OWNER_ROLE } from "@/lib/team-rules";
-import { TIME_ZONE_COOKIE, resolveTimeZone, startOfDateKey, timeZoneLabel, toDateKey } from "@/lib/time-zone";
+import { TIME_ZONE_COOKIE, resolveTimeZone, startOfDateKey, timeZoneLabel, toDateKey, toHourKey } from "@/lib/time-zone";
 import { getUsage, hasWelcomeEmailsOn } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +87,22 @@ export default async function OverviewPage({ searchParams }) {
 				)}
 				{selected ? (
 					<>
-						<Section aria-label={period.label} stagger={1}>
+						<Section aria-label="How your publication is doing" stagger={1}>
+							<div className={fades}>
+								<Suspense key={`summary-${selectedId}`} fallback={<SkeletonSummary />}>
+									<SectionSummary
+										account={account}
+										newsletterId={selected._id}
+										firstName={firstNameOf(view.user)}
+										timeZone={timeZone}
+										period={period}
+										points={points}
+									/>
+								</Suspense>
+							</div>
+						</Section>
+
+						<Section aria-label={period.label} stagger={2}>
 							<div className={cn("overflow-hidden rounded-2xl bg-card shadow-border", fades)}>
 								<Suspense key={`stats-${selectedId}`} fallback={<SkeletonStats />}>
 									<StatsEmail accountId={accountId} newsletterId={selected._id} timeZone={timeZone} period={period} />
@@ -104,12 +121,6 @@ export default async function OverviewPage({ searchParams }) {
 									<CardSends accountId={accountId} newsletterId={selected._id} timeZone={timeZone} period={period} points={points} />
 								</Suspense>
 							</div>
-						</Section>
-
-						<Section aria-label="Last issue" stagger={3}>
-							<Suspense key={`last-issue-${selectedId}`} fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
-								<SectionLastIssue accountId={accountId} newsletterId={selected._id} timeZone={timeZone} />
-							</Suspense>
 						</Section>
 
 						<Suspense key={`earnings-${selectedId}`} fallback={null}>
@@ -230,9 +241,80 @@ async function CardSends({ accountId, newsletterId, timeZone, period, points }) 
 	);
 }
 
-async function SectionLastIssue({ accountId, newsletterId, timeZone }) {
-	const issue = await getLastIssue({ accountId, newsletterId });
-	return issue ? <CardLastIssue issue={issue} timeZone={timeZone} /> : null;
+// The top of the page, laid out like beehiiv's dashboard: four numbers against the period before, then each day's
+// signups and unsubscribes next to the last post against the posts before it (lib/publication-summary-rules.js).
+async function SectionSummary({ account, newsletterId, firstName, timeZone, period, points }) {
+	const accountId = account._id;
+	const since = periodStart(points, timeZone);
+	const until = points.end;
+	const [history, { source, posts }, growth, earned, earnedBefore] = await Promise.all([
+		getSubscriberHistory({ accountId, newsletterId, timeZone, points }),
+		getRecentPosts({ accountId, newsletterId, since: points.start }),
+		getGrowthRows({ accountId, newsletterId, since, until, timeZone, unit: points.unit }),
+		findSponsorships(account, newsletterId, { since, until }),
+		findSponsorships(account, newsletterId, { since: points.start, until: since }),
+	]);
+	const rates = periodRates(posts, since, until);
+	const previousRates = periodRates(posts, points.start, since);
+	const toKey = (date) => (points.unit === "hour" ? toHourKey(date, timeZone) : toDateKey(date, timeZone));
+	const { bars, net } = buildGrowthBars(points.current, {
+		...growth,
+		postKeys: posts.filter((post) => post.at >= since && post.at < until).map((post) => toKey(post.at)),
+	});
+	const earnings = sumEarnings(earned);
+	const previousEarnings = sumEarnings(earnedBefore);
+	const versus = `against the previous ${period.span}`;
+	const percent = (rate) => (typeof rate === "number" ? `${(rate * 100).toFixed(2)}%` : null);
+	const tiles = [
+		{
+			label: "Active subscribers",
+			value: formatNumber(history.total),
+			change: relativeChange(history.total, history.total - history.growth),
+		},
+		{ label: "Open rate", value: percent(rates.openRate), change: relativeChange(rates.openRate, previousRates.openRate) },
+		{
+			label: "Click-to-open rate",
+			value: percent(rates.clickToOpen),
+			change: relativeChange(rates.clickToOpen, previousRates.clickToOpen),
+		},
+		{ label: "Earnings", value: formatMoney(earnings.amount, earnings.currency), change: relativeChange(earnings.amount, previousEarnings.amount) },
+	];
+
+	return (
+		<CardPublicationSummary
+			firstName={firstName}
+			tiles={tiles}
+			versus={versus}
+			net={net}
+			bars={bars}
+			unit={points.unit}
+			performance={lastPostPerformance(posts)}
+			source={source}
+		/>
+	);
+}
+
+// The sponsorships' total in their main currency, canceled left out.
+function sumEarnings(sponsorships) {
+	const totals = Object.entries(totalSponsorships(sponsorships)).map(([currency, { paid, booked }]) => ({ currency, amount: paid + booked }));
+	return totals.toSorted((a, b) => b.amount - a.amount)[0] ?? { currency: "GBP", amount: 0 };
+}
+
+function firstNameOf(user) {
+	const name = typeof user?.name === "string" ? user.name.trim().split(/\s+/)[0] : "";
+	return name && !name.includes("@") ? name.slice(0, 40) : null;
+}
+
+function SkeletonSummary() {
+	return (
+		<div className="flex flex-col gap-4">
+			<Skeleton className="h-48 w-full rounded-2xl" />
+			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+				<Skeleton className="h-80 w-full rounded-2xl" />
+				<Skeleton className="h-80 w-full rounded-2xl" />
+			</div>
+		</div>
+	);
 }
 
 // What sponsors paid for the period's issues, and what's booked from today, when the newsletter has sponsors.

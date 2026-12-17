@@ -24,6 +24,7 @@ import { toNewsletterOption } from "@/lib/newsletters";
 import { getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
 import { siteExtensions } from "@/lib/site-extensions";
 import { isObjectIdString } from "@/lib/validation";
+import { TIME_ZONE_COOKIE, resolveTimeZone } from "@/lib/time-zone";
 import Contact from "@/models/Contact";
 
 export const metadata = { title: "Contacts" };
@@ -43,6 +44,7 @@ export default async function ContactsPage({ searchParams }) {
 	const page = Math.max(1, Number.parseInt(params.page, 10) || 1);
 	const fields = getFieldOptions(account);
 	const columns = readContactColumns(cookieStore.get(CONTACT_COLUMNS_COOKIE)?.value, fields);
+	const timeZone = resolveTimeZone(cookieStore.get(TIME_ZONE_COOKIE)?.value);
 
 	const [{ contacts, counts, totalAll, total }, tags, sources, imports] = newsletterId
 		? await Promise.all([
@@ -113,7 +115,7 @@ export default async function ContactsPage({ searchParams }) {
 						counts={counts}
 						contacts={contacts.map(({ _id, status, tags: contactTags }) => ({ id: String(_id), status, tags: contactTags ?? [] }))}
 					>
-						<TableContacts contacts={contacts} fields={fields} columns={columns} />
+						<TableContacts contacts={contacts} fields={fields} columns={columns} timeZone={timeZone} />
 						<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} />
 					</ProviderContactSelection>
 				)}

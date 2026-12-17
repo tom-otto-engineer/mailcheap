@@ -11,4 +11,7 @@ const SWATCHES = {
 		"h-0.5 w-[15px] bg-[repeating-linear-gradient(90deg,var(--color-muted-foreground)_0_3px,transparent_3px_6px)] opacity-70",
 	bar: "size-2 rounded-[2px] bg-foreground",
 	ghost: "size-2 rounded-[2px] bg-muted-foreground/25",
+	subscribed: "size-2 rounded-[2px] bg-pink-500",
+	unsubscribed: "size-2 rounded-[2px] bg-muted-foreground/40",
+	post: "size-2 rounded-full bg-violet-500",
 };

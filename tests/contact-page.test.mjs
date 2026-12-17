@@ -317,7 +317,7 @@ describe("the contact page and its data", () => {
 			inner.replace(/<[^>]+>/g, ""),
 			attributes.includes('aria-selected="true"'),
 		]);
-		assert.deepEqual(tabs, [["Activity", true], ["About", false], ["Fields and tags", false]], "the rest in three tabs, Activity open");
+		assert.deepEqual(tabs, [["About", true], ["Activity", false], ["Fields and tags", false]], "the rest in three tabs, About open");
 		assert.ok(html.includes("aria-label=\"Copy {{first_name}}\"") && html.includes("aria-label=\"Copy {{plan}}\""), "each field with its tag");
 		assert.ok(html.includes("Email provider"), "what their inbox is, named");
 		assert.ok(html.includes("Hello Jane, on Pro"), "the subject as they got it, with their first name and fields");
