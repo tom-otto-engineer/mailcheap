@@ -245,6 +245,7 @@ export default function FormCampaign({
 	);
 	const previewHtml = useMemo(() => toPreviewFrame(rendered.html), [rendered.html]);
 	const sections = useSections({ campaignId: campaign._id, segments });
+	const sponsors = useMemo(() => ({ newsletterId: String(newsletter._id), campaignId: String(campaign._id) }), [newsletter._id, campaign._id]);
 	const isWithSections = format === "rich" && hasSections(deferredValues.body);
 	// The preview's readers for an issue with sections: as one of its contacts, their tags and segments, or as any reader a
 	// section names, all called Jane. Only its live segments count: one deleted shows its sections to nobody.
@@ -588,6 +589,7 @@ export default function FormCampaign({
 									onContactFieldsChange={setEditedFields}
 									newsletter={newsletter}
 									sections={sections.context}
+									sponsors={sponsors}
 								/>
 								{!isWebOnly && <FooterEmail newsletter={newsletter} />}
 							</>

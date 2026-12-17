@@ -60,6 +60,7 @@ function toCopyOption(campaign, newsletter) {
 		id: campaign._id.toString(),
 		subject: campaign.subject,
 		status: campaign.status,
+		isTemplate: Boolean(campaign.isTemplate),
 		label: isPublishedOnWebOnly(campaign) ? "Published" : null,
 		at: at?.toISOString() ?? null,
 		thumbnail: <ThumbnailCampaign campaign={campaign} newsletter={newsletter} width={48} height={30} hasBadge={false} />,

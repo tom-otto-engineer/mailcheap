@@ -8,6 +8,7 @@ import { ReactRenderer } from "@tiptap/react";
 import Suggestion from "@tiptap/suggestion";
 import {
 	CodeXml,
+	HandCoins,
 	Heading1,
 	Heading2,
 	Heading3,
@@ -254,7 +255,7 @@ function ChipAddField({ isSelected, onPoint, onPick }) {
 export const SlashCommand = Extension.create({
 	name: "slashCommand",
 	addOptions() {
-		return { onPickImage: () => {}, onAddField: () => {}, contactFields: [], withSections: true };
+		return { onPickImage: () => {}, onPickSponsor: () => {}, onAddField: () => {}, contactFields: [], withSections: true, withSponsors: false };
 	},
 	addStorage() {
 		return { contactFields: this.options.contactFields };
@@ -262,7 +263,7 @@ export const SlashCommand = Extension.create({
 	addProseMirrorPlugins() {
 		const { storage, options } = this;
 		const getItems = (contactFields, state = null) => {
-			const items = getSlashItems(contactFields);
+			const items = getSlashItems(contactFields, { withSponsors: options.withSponsors });
 			return options.withSections && !(state && isInSection(state)) ? items : items.filter((item) => !item.isSection);
 		};
 		return [
@@ -276,6 +277,7 @@ export const SlashCommand = Extension.create({
 				command: ({ editor, range, props: item }) => {
 					runPick(editor, range, item);
 					if (item.isImage) this.options.onPickImage(editor);
+					if (item.isSponsor) this.options.onPickSponsor(editor);
 					if (item.isAddField) this.options.onAddField(editor);
 				},
 				...MENU_OPTIONS,
@@ -359,8 +361,9 @@ export const MergeTagSuggestion = Extension.create({
 	},
 });
 
-export function getSlashItems(contactFields = []) {
-	return [...SLASH_ITEMS, ...getFieldItems(contactFields)];
+// withSponsors: a campaign's editor, which adds a sponsor's ad.
+export function getSlashItems(contactFields = [], { withSponsors = false } = {}) {
+	return [...SLASH_ITEMS.filter((item) => withSponsors || !item.isSponsor), ...getFieldItems(contactFields)];
 }
 
 // The first name, then the account's fields, each with the key its tag prints.
@@ -508,6 +511,8 @@ const SLASH_ITEMS = [
 		icon: RectangleHorizontal,
 		run: (chain) => chain.wrapIn("callout"),
 	},
+	// One of the newsletter's sponsors' ad (components/DialogPickSponsor.jsx), in a campaign only.
+	{ title: "Sponsor", keywords: "ad advert sponsored sponsorship promo partner", icon: HandCoins, run: (chain) => chain, isSponsor: true },
 	{
 		title: "HTML",
 		keywords: "code embed snippet custom raw markup",

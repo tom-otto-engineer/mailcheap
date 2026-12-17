@@ -268,6 +268,14 @@ export async function duplicateCampaign(id, { newIssue = false } = {}) {
 	redirect(`/campaigns/${output.id}`);
 }
 
+// The newsletter's template, which New starts each issue from, or (isTemplate false) not any more.
+export async function setCampaignTemplate(id, isTemplate = true) {
+	const { failure } = await runDashboardAction("set_campaign_template", { id: String(id), isTemplate: Boolean(isTemplate) });
+	if (failure) return toFormError(failure);
+	revalidatePath("/campaigns");
+	return { ok: true };
+}
+
 // Discarded campaigns keep everything: canceled hides them from the lists and stops a scheduled send.
 export async function discardCampaign(id) {
 	const { failure } = await runDashboardAction("delete_campaign", { id: String(id) });

@@ -43,6 +43,21 @@ const contactSchema = new mongoose.Schema(
 			userId: { type: mongoose.Schema.Types.ObjectId },
 			at: { type: Date },
 		},
+		// What the app that signed them up through the API said about it (add_contact): where the person was, and whether
+		// they ticked a box (explicit) or were added where the law asks for none (implied), with the words they agreed to.
+		signupConsent: {
+			type: {
+				_id: false,
+				at: { type: Date },
+				basis: { type: String, enum: ["explicit", "implied"] },
+				text: { type: String },
+				country: { type: String },
+				region: { type: String },
+				source: { type: String },
+				apiKeyId: { type: mongoose.Schema.Types.ObjectId },
+			},
+			default: undefined,
+		},
 		subscribedAt: { type: Date, default: Date.now },
 		confirmedAt: { type: Date },
 		unsubscribedAt: { type: Date },

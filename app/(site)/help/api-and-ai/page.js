@@ -59,6 +59,16 @@ export default function ApiAndAiPage() {
 				to that one. Its UTM tags, referring site and custom fields that match your own fields come along, and the answer has
 				beehiiv&apos;s shape.
 			</p>
+			<p>
+				A site that decides by the visitor&apos;s country whether to ask for consent keeps its record too. The custom fields{" "}
+				<code>country</code> or <code>geo_country</code>, <code>region</code> or <code>geo_region</code>,{" "}
+				<code>signup_source</code>, <code>consent_basis</code> (explicit or implied) and <code>consent_text</code> are kept on the
+				contact with the time of the signup, whatever fields you have, and the API&apos;s get a contact returns them.{" "}
+				<code>double_opt_override</code> set to on sends that person the confirmation email, and{" "}
+				<code>send_welcome_email</code> set to false skips their welcome email. A PUT to{" "}
+				<code>/api/v2/publications/&lt;id&gt;/subscriptions/by_email/&lt;email&gt;</code> with a full access key unsubscribes the
+				person when it sends <code>unsubscribe</code> true, and fills in a country the contact doesn&apos;t have.
+			</p>
 		</ArticleHelp>
 	);
 }

@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ChartColumn, Copy, ExternalLink, GlobeOff, Link2, Loader2, MoreHorizontal, PenLine, Trash2 } from "lucide-react";
-import { duplicateCampaign } from "@/app/(app)/campaigns/actions";
+import { ChartColumn, Copy, ExternalLink, GlobeOff, LayoutTemplate, Link2, Loader2, MoreHorizontal, PenLine, Trash2 } from "lucide-react";
+import { duplicateCampaign, setCampaignTemplate } from "@/app/(app)/campaigns/actions";
 import DialogDiscardCampaign from "@/components/DialogDiscardCampaign";
 import DialogUnpublishCampaign from "@/components/DialogUnpublishCampaign";
 import { Button } from "@/components/ui/button";
@@ -19,8 +19,9 @@ import { useHasRole } from "@/lib/use-team-role";
 
 const EDITABLE_STATUSES = ["draft", "scheduled"];
 
-// pageUrl: only for an issue on the website, whose page can change or leave it.
-export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl, isWebOnly }) {
+// pageUrl: only for an issue on the website, whose page can change or leave it. isTemplate: the newsletter's template,
+// which New starts each issue from.
+export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl, isWebOnly, isTemplate = false }) {
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
 	const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
 	const [isDuplicating, startDuplicating] = useTransition();
@@ -32,6 +33,14 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 		startDuplicating(async () => {
 			const result = await duplicateCampaign(id);
 			if (result?.error) toast.error(result.error);
+		});
+	}
+
+	function toggleTemplate() {
+		startDuplicating(async () => {
+			const result = await setCampaignTemplate(id, !isTemplate);
+			if (result?.error) toast.error(result.error);
+			else toast.success(isTemplate ? "No longer the template" : "New issues start from this one");
 		});
 	}
 
@@ -69,6 +78,12 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 						<Copy />
 						Duplicate
 					</DropdownMenuItem>
+					{isAdmin && (
+						<DropdownMenuItem onSelect={toggleTemplate}>
+							<LayoutTemplate />
+							{isTemplate ? "Stop using as template" : "Use as template"}
+						</DropdownMenuItem>
+					)}
 					{pageUrl && (
 						<>
 							<DropdownMenuSeparator />

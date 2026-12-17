@@ -9,6 +9,7 @@ import { HtmlBlock, editHtmlBlock } from "@/components/BlockHtml";
 import { Section, SectionsContext } from "@/components/BlockSection";
 import DialogContactFields from "@/components/DialogContactFields";
 import DialogImagePicker from "@/components/DialogImagePicker";
+import DialogPickSponsor from "@/components/DialogPickSponsor";
 import GutterProblems from "@/components/GutterProblems";
 import MenuButton from "@/components/MenuButton";
 import MenuFormat from "@/components/MenuFormat";
@@ -44,7 +45,8 @@ const NO_TAGS = [];
 // gutterRef: the positioned element around the editor's card, whose problems' dots sit beside it in the page's margin
 // (components/GutterProblems.jsx). sections: what the issue's sections pick from (components/BlockSection.jsx), its
 // segments a section without one is marked by; without them, as in the newsletter's own emails, the slash menu offers
-// no section. actionLink: the link the email's button keeps (components/MenuButton.jsx). minHeight: a min-h- class.
+// no section. sponsors: { newsletterId, campaignId }, whose sponsors the slash menu's Sponsor block adds; without it, as
+// outside a campaign, there's no Sponsor block. actionLink: the link the email's button keeps (components/MenuButton.jsx). minHeight: a min-h- class.
 export default function EditorRich({
 	ref,
 	gutterRef,
@@ -54,12 +56,14 @@ export default function EditorRich({
 	onContactFieldsChange = () => {},
 	newsletter = null,
 	sections = null,
+	sponsors = null,
 	actionLink = null,
 	minHeight = MIN_HEIGHT,
 }) {
 	const [isEditingLink, setIsEditingLink] = useState(false);
 	const [isEditingButtonLink, setIsEditingButtonLink] = useState(false);
 	const [isPickingImage, setIsPickingImage] = useState(false);
+	const [isPickingSponsor, setIsPickingSponsor] = useState(false);
 	const [isAddingField, setIsAddingField] = useState(false);
 	// The block whose dot says what it's about, once brought into view.
 	const [pinned, setPinned] = useState(null);
@@ -104,6 +108,8 @@ export default function EditorRich({
 			}),
 			SlashCommand.configure({
 				onPickImage: () => setIsPickingImage(true),
+				onPickSponsor: () => setIsPickingSponsor(true),
+				withSponsors: Boolean(sponsors),
 				onAddField: () => setIsAddingField(true),
 				contactFields,
 				withSections: Boolean(sections),
@@ -186,6 +192,15 @@ export default function EditorRich({
 				onOpenChange={setIsPickingImage}
 				onSelect={(image) => insertImage(editor, image)}
 			/>
+			{sponsors && (
+				<DialogPickSponsor
+					open={isPickingSponsor}
+					onOpenChange={setIsPickingSponsor}
+					newsletterId={sponsors.newsletterId}
+					campaignId={sponsors.campaignId}
+					onInsert={(block) => !editor.isDestroyed && editor.chain().focus().insertContent(block).scrollIntoView().run()}
+				/>
+			)}
 			<ProviderContactOptions fields={contactFields} tags={NO_TAGS}>
 				<DialogContactFields
 					isOpen={isAddingField}
