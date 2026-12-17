@@ -2,6 +2,7 @@ import Link from "next/link";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
+import { FEED_ISSUES } from "@/lib/archive-feed";
 import { isBotIdEnabled } from "@/lib/bot-check";
 import { getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
@@ -41,7 +42,8 @@ export default function WebsitePage() {
 				Its description, social links, author bio and photo are in the{" "}
 				<LinkApp href="/newsletters/website">Website section</LinkApp> of the{" "}
 				<Link href={getHelpHref("newsletters", "website")}>newsletter&apos;s settings</Link>, where you can also turn it off. Search
-				engines get a sitemap of your issues, and each page has its own picture for when it&apos;s shared.
+				engines get a sitemap of your issues, feed readers an RSS feed of your latest {FEED_ISSUES} at <code>/feed.xml</code>, and
+				each page has its own picture for when it&apos;s shared.
 			</p>
 			<p>
 				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails. Readers get its light or dark colors, the

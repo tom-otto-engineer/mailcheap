@@ -59,6 +59,12 @@ export default function ContactsPage() {
 					</tr>
 				</tbody>
 			</table>
+			<p id="stopped" className="scroll-mt-20">
+				<LinkApp href="/contacts/stopped">Unsubscribes and bounces</LinkApp>, in the Contacts page&apos;s menu, lists who left, newest
+				first: who unsubscribed, bounced or marked an email as spam, when, how (the link in your email, their mail app&apos;s button, on
+				beehiiv, by you) and what their inbox said when it refused one. Its last tab is your account&apos;s never-email list: addresses
+				that bounced or complained from any of your newsletters, which none of them emails again.
+			</p>
 
 			<h2 id="filters">Searching and filtering</h2>
 			<p>
@@ -147,13 +153,14 @@ export default function ContactsPage() {
 			</p>
 			<ul>
 				<li>
-					<strong>Activity</strong>, newest first: every email they got, when they opened it, the links they clicked, any their inbox
-					never took, and when they signed up, confirmed or changed status.
+					<strong>About</strong>, open first: when they subscribed, where they came from (the source, their UTM tags, the page they
+					signed up on and the site that sent them), their email provider (Gmail, Outlook, or their own domain, like their
+					company&apos;s), when they confirmed and when they last clicked, their tags, the segments they&apos;re in and your other
+					newsletters they&apos;re on.
 				</li>
 				<li>
-					<strong>About</strong>: when they subscribed, where they came from, their email provider (Gmail, Outlook, or their own
-					domain, like their company&apos;s), when they confirmed and when they last clicked, the segments they&apos;re in and your
-					other newsletters they&apos;re on.
+					<strong>Activity</strong>, newest first: every email they got, when they opened it, the links they clicked, any their inbox
+					never took, and when they signed up, confirmed or changed status.
 				</li>
 				<li>
 					<strong>Fields and tags</strong>: their fields, each with what prints it in your emails, between double braces, and their
