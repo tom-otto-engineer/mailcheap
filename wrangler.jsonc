@@ -9,6 +9,10 @@
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
 	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
 	"observability": { "enabled": true },
+	// Runs the Worker near the database instead of near the visitor: a request makes a dozen database round trips
+	// on a connection it opens itself (about 2.2 s from London, 0.4 s here). Smart placement never moved it, so
+	// this names the database's region: change it if your MongoDB is elsewhere.
+	"placement": { "region": "aws:us-east-1" },
 	// Self reference, used by OpenNext for ISR revalidation.
 	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mailcheap" }],
 	"r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "mailcheap-next-cache" }],
