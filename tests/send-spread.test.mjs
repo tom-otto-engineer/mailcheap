@@ -40,6 +40,7 @@ test("a new domain holds Gmail's readers back on its first day only, on Ombak Cl
 	assert.equal(getSenderPace({ startedAt: at(-24) }, { now, env: CLOUD }), null, "past its first day");
 	assert.equal(getSenderPace({ days: 0 }, { now, env: CLOUD }), null, "a domain Gmail already knows");
 	assert.equal(getSenderPace({}, { now, env: { MAILCHEAP_CLOUD: "" } }), null, "a self-hosted server");
+	assert.equal(getSenderPace({}, { now, env: { SENDER_WARMUP: "true" } })?.day, 1, "a self-hosted server with the warm-up on");
 	const waiting = getSenderPace({ startedAt: at(6), firstDay: 351, days: 3, isGradual: true, sentToday: 900 }, { now, env: CLOUD });
 	assert.deepEqual([waiting.waitMs, waiting.day, waiting.sentToday], [6 * HOUR_MS, 1, 0], "a back-off's days wait for it to end");
 	assert.equal(getSenderDayStart(at(-30), now).getTime(), at(-6).getTime(), "its second day began 6 hours ago");
@@ -79,6 +80,7 @@ test("the dashboard says how many Gmail readers get a send today and how many la
 	assert.deepEqual(getGmailDays(restart, 800), [800], "after the wait, even when they fit its first day");
 	assert.deepEqual(getPace({ sender: { domain: "news.example.org" }, now, env: CLOUD }).sender.domain, "news.example.org");
 	assert.equal(getPace({ env: { MAILCHEAP_CLOUD: "" } }), null, "a self-hosted server sends at full speed");
+	assert.deepEqual(getPace({ env: { SENDER_WARMUP: "true" } }), { sender: null }, "unless it turns the warm-up on");
 	assert.deepEqual([formatPaceTime(0.4), formatPaceTime(0.01), formatPaceTime(27), formatPaceTime(81)], ["24 minutes", "1 minute", "27 hours", "about 3 days"]);
 });
 
