@@ -38,3 +38,48 @@ test("a logo at a private, loopback or link-local address yields no logo, throug
 		globalThis.fetch = realFetch;
 	}
 });
+
+test("the share cards' fonts load from public/fonts", async () => {
+	const { readCardFonts } = await import("../lib/og-image.js");
+	const fonts = await readCardFonts();
+	assert.deepEqual(
+		fonts.map(({ weight }) => weight),
+		[400, 600]
+	);
+	for (const { data } of fonts) assert.ok(data.length > 10_000);
+});
+
+// Workers have no file system: the fonts and a newsletter's own logo come from the static assets binding.
+test("on Cloudflare Workers the fonts and a local logo come from the static assets", async () => {
+	const context = Symbol.for("__cloudflare-context__");
+	const asked = [];
+	const files = { "/fonts/Geist-Regular.ttf": new Uint8Array(20), "/fonts/Geist-SemiBold.ttf": new Uint8Array(30), "/logos/a.png": PNG };
+	const realNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+	Object.defineProperty(globalThis, "navigator", { value: { userAgent: "Cloudflare-Workers" }, configurable: true });
+	globalThis[context] = {
+		env: {
+			ASSETS: {
+				fetch: async (url) => {
+					asked.push(url.pathname);
+					const body = files[url.pathname];
+					return body ? new Response(body) : new Response("Not found", { status: 404 });
+				},
+			},
+		},
+	};
+	try {
+		const { readCardFonts, readLogo: readLogoOnWorkers } = await import("../lib/og-image.js?workers");
+		const fonts = await readCardFonts();
+		assert.deepEqual(
+			fonts.map(({ data }) => data.length),
+			[20, 30]
+		);
+		assert.match(await readLogoOnWorkers("/logos/a.png"), /^data:image\/png;base64,/);
+		assert.equal(await readLogoOnWorkers("/logos/missing.png"), null);
+		assert.ok(asked.includes("/logos/a.png"));
+	} finally {
+		delete globalThis[context];
+		if (realNavigator) Object.defineProperty(globalThis, "navigator", realNavigator);
+		else delete globalThis.navigator;
+	}
+});

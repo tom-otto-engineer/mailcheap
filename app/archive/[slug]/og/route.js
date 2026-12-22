@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import ImageShareCard from "@/components/ImageShareCard";
 import { countReaders, getArchiveIssue, getArchiveNewsletter } from "@/lib/archive-data";
@@ -7,18 +5,9 @@ import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getIssueDate } from "@/lib/archive-issues";
 import { SHARE_IMAGE_SIZE } from "@/lib/archive-seo";
 import { formatDate, formatNumber } from "@/lib/format";
-import { readLogo } from "@/lib/og-image";
+import { readCardFonts, readLogo } from "@/lib/og-image";
 import { getIssueBackground, getShareCardColors } from "@/lib/share-card";
 import { THEME_MODES, resolveTheme } from "@/lib/themes";
-
-const [geistRegular, geistSemiBold] = await Promise.all([
-	readFile(join(process.cwd(), "assets/fonts/Geist-Regular.ttf")),
-	readFile(join(process.cwd(), "assets/fonts/Geist-SemiBold.ttf")),
-]);
-const FONTS = [
-	{ name: "Geist", data: geistRegular, weight: 400, style: "normal" },
-	{ name: "Geist", data: geistSemiBold, weight: 600, style: "normal" },
-];
 
 // Share card for the archive home, and for issues that have no thumbnail of their own: in the mode the theme is made
 // for, or ?m= another of its modes, which the website shows its readers in that mode.
@@ -33,7 +22,7 @@ export async function GET(request, { params }) {
 	const issue = postSlug ? await getArchiveIssue(newsletter, postSlug) : null;
 	if (postSlug && !issue) return new Response("Not found", { status: 404 });
 
-	const [logo, readers] = await Promise.all([readLogo(newsletter.imageUrl), countReaders(newsletter)]);
+	const [logo, readers, fonts] = await Promise.all([readLogo(newsletter.imageUrl), countReaders(newsletter), readCardFonts()]);
 	const domain = new URL(getArchiveUrls(newsletter).siteIndex).host;
 	const footer = issue ? formatDate(getIssueDate(issue)) : readers >= 100 ? `Join ${formatNumber(readers)} readers` : "";
 	const theme = resolveTheme(newsletter.theme);
@@ -54,7 +43,7 @@ export async function GET(request, { params }) {
 		/>,
 		{
 			...SHARE_IMAGE_SIZE,
-			fonts: FONTS,
+			fonts,
 			headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" },
 		}
 	);

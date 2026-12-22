@@ -56,3 +56,32 @@ test("only https links on the standard port, and never an IP address that isn't 
 		await assert.rejects(fetchRemoteImage(link, { maxBytes: 1000 }), /can't reach/, link);
 	}
 });
+
+test("on Workers, images download through fetch(), following redirects and keeping the size limit", async () => {
+	const realNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+	const realFetch = globalThis.fetch;
+	const requests = [];
+	Object.defineProperty(globalThis, "navigator", { value: { userAgent: "Cloudflare-Workers" }, configurable: true });
+	globalThis.fetch = async (url, options) => {
+		requests.push({ url: String(url), redirect: options.redirect });
+		if (url.pathname === "/moved.png") return new Response(null, { status: 301, headers: { location: "/a.png" } });
+		if (url.pathname === "/big.png") return new Response(new Uint8Array(2000));
+		if (url.pathname === "/gone.png") return new Response("nope", { status: 404 });
+		return new Response(new TextEncoder().encode("GIF89a"));
+	};
+	try {
+		const { fetchRemoteImage: fetchOnWorkers } = await import(`../lib/remote-image.js?workers=${Date.now()}`);
+		assert.deepEqual(await fetchOnWorkers("https://images.example.com/moved.png", { maxBytes: 1000 }), new TextEncoder().encode("GIF89a"));
+		assert.deepEqual(requests, [
+			{ url: "https://images.example.com/moved.png", redirect: "manual" },
+			{ url: "https://images.example.com/a.png", redirect: "manual" },
+		]);
+		await assert.rejects(fetchOnWorkers("https://images.example.com/big.png", { maxBytes: 1000 }), /under 4 MB/);
+		await assert.rejects(fetchOnWorkers("https://images.example.com/gone.png", { maxBytes: 1000 }), /answered 404/);
+		await assert.rejects(fetchOnWorkers("https://127.0.0.1/a.png", { maxBytes: 1000 }), /can't reach/);
+	} finally {
+		globalThis.fetch = realFetch;
+		if (realNavigator) Object.defineProperty(globalThis, "navigator", realNavigator);
+		else delete globalThis.navigator;
+	}
+});

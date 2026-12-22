@@ -21,6 +21,9 @@ function fullForm(section) {
 		fromEmail: "jane@example.com",
 		replyTo: "reply@example.com",
 		postalAddress: "1 Main St, Paris",
+		utmSource: "example.com",
+		utmMedium: "newsletter",
+		utmCampaign: "",
 		archiveEnabled: "on",
 		description: "One idea a week.",
 		authorBio: "I write.",
@@ -63,6 +66,7 @@ test("a section's page sends its own fields only, so saving it leaves the other 
 		fromName: "Jane",
 		fromEmail: "jane@example.com",
 		postalAddress: "1 Main St, Paris",
+		utm: { source: "example.com", medium: "newsletter", campaign: "" },
 	});
 	assert.deepEqual(readSettingsForm(fullForm("cleanup")), {
 		cleanup: { enabled: true, issues: 8, days: null },

@@ -1,8 +1,7 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { LOGO_FACETS, LOGO_SHADE, LOGO_VIEWBOX } from "@/components/LogoMailcheap";
 import { getAppHost } from "@/lib/config";
+import { readCardFonts } from "@/lib/og-image";
 
 // The docs' card on every server: what they cover and the server's own address. Ombak Cloud's marketing pages
 // have their own card.
@@ -22,10 +21,7 @@ function Logo() {
 }
 
 export default async function Image() {
-	const [geistRegular, geistSemiBold] = await Promise.all([
-		readFile(join(process.cwd(), "assets/fonts/Geist-Regular.ttf")),
-		readFile(join(process.cwd(), "assets/fonts/Geist-SemiBold.ttf")),
-	]);
+	const fonts = await readCardFonts();
 
 	return new ImageResponse(
 		<div
@@ -54,10 +50,7 @@ export default async function Image() {
 		</div>,
 		{
 			...size,
-			fonts: [
-				{ name: "Geist", data: geistRegular, weight: 400, style: "normal" },
-				{ name: "Geist", data: geistSemiBold, weight: 600, style: "normal" },
-			],
+			fonts,
 		}
 	);
 }

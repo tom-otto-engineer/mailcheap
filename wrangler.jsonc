@@ -34,6 +34,8 @@
 	"vars": {
 		"EMAIL_PROVIDER": "ses",
 		"SES_REGION": "eu-west-2",
-		"MAX_NEWSLETTERS_PER_ACCOUNT": "20"
+		"MAX_NEWSLETTERS_PER_ACCOUNT": "20",
+		// A first send from a domain holds Gmail's readers back, and Gmail rate limiting it pauses its sends (lib/config.js).
+		"SENDER_WARMUP": "true"
 	}
 }
