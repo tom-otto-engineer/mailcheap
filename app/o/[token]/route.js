@@ -1,9 +1,6 @@
 import { after } from "next/server";
 import { findTrackedMessage, recordEngagement } from "@/lib/email-events";
-import { readOpenToken } from "@/lib/tracking";
-
-// A 1×1 transparent GIF.
-const PIXEL = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+import { OPEN_PIXEL_GIF, readOpenToken } from "@/lib/tracking";
 
 // The image always loads; the open is recorded after the response, so readers never wait on it.
 export async function GET(request, { params }) {
@@ -16,7 +13,7 @@ export async function GET(request, { params }) {
 				.catch((error) => console.error("[tracking] Open not recorded:", error))
 		);
 	}
-	return new Response(PIXEL, {
+	return new Response(OPEN_PIXEL_GIF, {
 		headers: { "Content-Type": "image/gif", "Cache-Control": "no-store, max-age=0" },
 	});
 }
