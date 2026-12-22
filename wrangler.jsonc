@@ -3,8 +3,13 @@
 	"name": "mailcheap",
 	// Workers Builds deploys this to https://mailcheap.launchllama.workers.dev (test address until the domain switch)
 	"main": ".open-next/worker.js",
-	// Minified, the Worker parses in about two thirds of the time: unminified it came close to Cloudflare's startup CPU limit (10021).
+	// Minified, the Worker parses in about two thirds of the time.
 	"minify": true,
+	// Cloudflare stops a Worker whose startup takes over 1 s of CPU (10021). The Next.js server is uploaded as its own module,
+	// parsed on the first request instead of at startup; the build command readies it (scripts/cloudflare-lazy-server.mjs).
+	"find_additional_modules": true,
+	"rules": [{ "type": "ESModule", "globs": ["**/server-functions/default/handler.mjs"] }],
+	"build": { "command": "node scripts/cloudflare-lazy-server.mjs", "watch_dir": "scripts" },
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
 	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
