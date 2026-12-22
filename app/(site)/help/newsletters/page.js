@@ -78,6 +78,11 @@ export default function NewslettersPage() {
 						? "Until you set yours, emails print Ombak's business address. Saved empty, emails wait until you add one."
 						: "Saved empty, emails wait until you add one."}
 				</li>
+				<li id="utm-tags">
+					<strong>UTM tags</strong>: utm_source, utm_medium and utm_campaign, added to every link in your issues when they go out, test
+					sends included, so the sites you link to see where their visitors came from. A link that already has a UTM tag keeps its
+					own, and unsubscribe links get none. Leave them empty to send links as you wrote them.
+				</li>
 			</ul>
 
 			<h2 id="website">Website</h2>

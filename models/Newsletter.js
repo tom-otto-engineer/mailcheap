@@ -77,6 +77,12 @@ const newsletterSchema = new mongoose.Schema(
 			bio: { type: String, trim: true },
 			imageUrl: { type: String, trim: true },
 		},
+		// The UTM tags added to every link of its issues (lib/utm.js); empty ones aren't added.
+		utm: {
+			source: { type: String, trim: true },
+			medium: { type: String, trim: true },
+			campaign: { type: String, trim: true },
+		},
 		// The analytics tools its website loads, each by its ID alone (lib/website-analytics.js).
 		analytics: {
 			googleAnalytics: { type: String, trim: true },

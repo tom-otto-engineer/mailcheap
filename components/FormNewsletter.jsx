@@ -45,6 +45,7 @@ import { slugify } from "@/lib/slug";
 import { describeTestRecipients } from "@/lib/test-email-rules";
 import { toast } from "@/lib/toast";
 import { usePaywall } from "@/lib/use-paywall";
+import { UTM_FIELDS } from "@/lib/utm";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_TOOLS, readAnalyticsField } from "@/lib/website-analytics";
 import { CUSTOM_CODE_MAX_LENGTH, readCustomCode } from "@/lib/website-code";
@@ -250,7 +251,7 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 	);
 }
 
-function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, fromEmail, defaultPostalAddress, authors }) {
+function SectionSender({ draft, setDraft, set, update, newsletter, domains, sharedDomain, fromEmail, defaultPostalAddress, authors }) {
 	const postalAddressRef = useRef(null);
 	const { slug, fromName, fromLocal, fromDomain, postalAddress } = draft;
 	const sharedAddress = sharedDomain ? getSharedAddress(slug || "slug", sharedDomain) : null;
@@ -346,9 +347,25 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 					onChange={update("postalAddress")}
 				/>
 			</Field>
+			{UTM_FIELDS.map(({ key, param, field }) => (
+				<Field key={key} label={param} htmlFor={field} hint={key === "source" ? <LinkHelp article="newsletters" section="utm-tags" /> : undefined}>
+					<Input
+						id={field}
+						name={field}
+						value={draft.utm[key]}
+						placeholder={UTM_PLACEHOLDERS[key]}
+						autoComplete="off"
+						spellCheck={false}
+						className="font-mono"
+						onChange={(event) => setDraft((current) => ({ ...current, utm: { ...current.utm, [key]: event.target.value } }))}
+					/>
+				</Field>
+			))}
 		</Section>
 	);
 }
+
+const UTM_PLACEHOLDERS = { source: "example.com", medium: "newsletter", campaign: "weekly" };
 
 // Until it's edited, the built-in confirmation email follows the name and the description. Turned on while the welcome
 // email goes out, it says that saving turns the welcome email off (readSettingsForm sends both).
