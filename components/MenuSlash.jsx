@@ -20,7 +20,9 @@ import {
 	Pilcrow,
 	Plus,
 	RectangleHorizontal,
+	Square,
 	SquareDashed,
+	Tag,
 	TextQuote,
 	UserRound,
 } from "lucide-react";
@@ -490,10 +492,12 @@ function toFieldItem({ key, label, type }) {
 // The blocks in the order of their tiles, four a row: text, then lists and dividers, then what's set apart. tile: the
 // tile's shorter name.
 const SLASH_ITEMS = [
-	{ title: "Text", keywords: "paragraph", icon: Pilcrow, run: (chain) => chain.setParagraph() },
+	// A label (lib/editor-text-layout.js) turns back into text.
+	{ title: "Text", keywords: "paragraph", icon: Pilcrow, run: (chain) => chain.setParagraph().updateAttributes("paragraph", { isLabel: false }) },
 	{ title: "Heading 1", keywords: "title h1 big", icon: Heading1, run: (chain) => chain.setHeading({ level: 1 }) },
 	{ title: "Heading 2", keywords: "subtitle h2", icon: Heading2, run: (chain) => chain.setHeading({ level: 2 }) },
 	{ title: "Heading 3", keywords: "h3 small", icon: Heading3, run: (chain) => chain.setHeading({ level: 3 }) },
+	{ title: "Label", keywords: "kicker eyebrow small gray grey caption tag", icon: Tag, run: (chain) => chain.setLabel() },
 	{ title: "Bulleted list", tile: "Bullets", keywords: "ul unordered", icon: List, run: (chain) => chain.toggleBulletList() },
 	{ title: "Numbered list", tile: "Numbers", keywords: "ol ordered", icon: ListOrdered, run: (chain) => chain.toggleOrderedList() },
 	{ title: "Quote", keywords: "blockquote", icon: TextQuote, run: (chain) => chain.setBlockquote() },
@@ -510,6 +514,12 @@ const SLASH_ITEMS = [
 		keywords: "callout container update promo",
 		icon: RectangleHorizontal,
 		run: (chain) => chain.wrapIn("callout"),
+	},
+	{
+		title: "Card",
+		keywords: "border bordered outline white story section",
+		icon: Square,
+		run: (chain) => chain.wrapIn("callout", { variant: "card" }),
 	},
 	// One of the newsletter's sponsors' ad (components/DialogPickSponsor.jsx), in a campaign only.
 	{ title: "Sponsor", keywords: "ad advert sponsored sponsorship promo partner", icon: HandCoins, run: (chain) => chain, isSponsor: true },

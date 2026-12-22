@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { NodeSelection } from "@tiptap/pm/state";
-import { Bold, CornerDownLeft, Heading1, Heading2, Italic, Link, SquareDashed, Strikethrough, TextQuote, Unlink } from "lucide-react";
+import { AlignCenter, Bold, CornerDownLeft, Heading1, Heading2, Italic, Link, SquareDashed, Strikethrough, TextQuote, Unlink } from "lucide-react";
 import { isInSection } from "@/components/BlockSection";
 import { findButton } from "@/lib/editor-button";
+import { isCentered } from "@/lib/editor-text-layout";
 import { normalizeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 			isTitle: current.isActive("heading", { level: 1 }),
 			isHeading: current.isActive("heading", { level: 2 }),
 			isQuote: current.isActive("blockquote"),
+			isCentered: isCentered(current),
 			// The blocks selected into a section of their own (components/BlockSection.jsx), whose settings open.
 			canMakeSection: !isInSection(current.state) && current.can().wrapIn("section"),
 		}),
@@ -139,6 +141,9 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 							onClick={() => editor.chain().focus().toggleBlockquote().run()}
 						>
 							<TextQuote />
+						</ButtonFormat>
+						<ButtonFormat label="Center" isActive={state.isCentered} onClick={() => editor.chain().focus().toggleCenter().run()}>
+							<AlignCenter />
 						</ButtonFormat>
 						{state.canMakeSection && (
 							<>
