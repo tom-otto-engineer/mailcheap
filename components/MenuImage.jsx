@@ -4,17 +4,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEditorState } from "@tiptap/react";
 import { NodeSelection } from "@tiptap/pm/state";
-import { AlignCenter, AlignLeft, AlignRight, CornerDownLeft, Trash2 } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, CornerDownLeft, Link, Trash2 } from "lucide-react";
 import { ButtonFormat } from "@/components/MenuFormat";
+import { readImageLink } from "@/lib/editor-image";
 import { deleteBlock } from "@/lib/editor-undo-delete";
+import { normalizeUrl } from "@/lib/links";
 
 // A toolbar for the picture under the pointer, or the selected one on touch screens and from the keyboard: where it
-// sits in the column (lib/editor-image.js), its alt text and a way to remove it. It sits inside the picture's top edge,
+// sits in the column (lib/editor-image.js), its alt text, where tapping it goes and a way to remove it. It sits inside the picture's top edge,
 // in the editor's parent next to the blocks' grip (lib/editor-block-handle.js), so the pointer gets to it without
 // leaving the picture.
 export default function MenuImage({ editor }) {
 	const [hovered, setHovered] = useState(null);
-	const [isEditingAlt, setIsEditingAlt] = useState(false);
+	// "alt" or "link" while its field is open.
+	const [editing, setEditing] = useState(null);
 	const [isFocusInside, setIsFocusInside] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
 	const menuRef = useRef(null);
@@ -62,7 +65,7 @@ export default function MenuImage({ editor }) {
 			editor.off("transaction", place);
 			window.removeEventListener("resize", place);
 		};
-	}, [editor, image, isEditingAlt]);
+	}, [editor, image, editing]);
 
 	if (!container || !image) return null;
 
@@ -70,9 +73,9 @@ export default function MenuImage({ editor }) {
 		editor.chain().focus().setNodeSelection(target.pos).updateAttributes("image", { align }).run();
 	}
 
-	function editAlt() {
+	function edit(field) {
 		editor.chain().setNodeSelection(target.pos).run();
-		setIsEditingAlt(true);
+		setEditing(field);
 	}
 
 	function changeAlt(event) {
@@ -80,8 +83,14 @@ export default function MenuImage({ editor }) {
 		editor.chain().command(({ tr }) => Boolean(tr.setNodeAttribute(target.pos, "alt", alt))).run();
 	}
 
-	function finishAlt() {
-		setIsEditingAlt(false);
+	// A link without a scheme is read as a web address, as in the format menu; an empty one removes it.
+	function changeLink(event) {
+		const href = readImageLink(normalizeUrl(event.currentTarget.value));
+		editor.chain().command(({ tr }) => Boolean(tr.setNodeAttribute(target.pos, "href", href))).run();
+	}
+
+	function finish() {
+		setEditing(null);
 		setIsFocusInside(false);
 		editor.chain().focus().setNodeSelection(target.pos).run();
 	}
@@ -100,26 +109,27 @@ export default function MenuImage({ editor }) {
 			className="absolute top-0 left-0 z-20 animate-in duration-150 fade-in-0"
 		>
 			<div className="flex items-center gap-0.5 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
-				{isEditingAlt ? (
+				{editing ? (
 					<form
 						onSubmit={(event) => {
 							event.preventDefault();
-							finishAlt();
+							finish();
 						}}
 						onMouseDown={(event) => event.target instanceof HTMLInputElement || event.preventDefault()}
 						className="flex items-center gap-0.5"
 					>
-						<span className="pl-2 text-xs font-semibold text-muted-foreground">Alt</span>
+						<span className="pl-2 text-xs font-semibold text-muted-foreground">{editing === "alt" ? "Alt" : "Link"}</span>
 						<input
-							name="alt"
-							type="text"
+							key={editing}
+							name={editing === "alt" ? "alt" : "href"}
+							type={editing === "alt" ? "text" : "url"}
 							autoFocus
-							defaultValue={target.alt}
-							placeholder="Describe this picture"
-							aria-label="Alt text"
-							onChange={changeAlt}
-							onKeyDown={(event) => event.key === "Escape" && finishAlt()}
-							onBlur={() => setIsEditingAlt(false)}
+							defaultValue={editing === "alt" ? target.alt : target.href}
+							placeholder={editing === "alt" ? "Describe this picture" : "Paste a link"}
+							aria-label={editing === "alt" ? "Alt text" : "Picture link"}
+							onChange={editing === "alt" ? changeAlt : changeLink}
+							onKeyDown={(event) => event.key === "Escape" && finish()}
+							onBlur={() => setEditing(null)}
 							className="h-8 w-56 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
 						/>
 						<ButtonFormat label="Done" type="submit">
@@ -135,7 +145,10 @@ export default function MenuImage({ editor }) {
 							</ButtonFormat>
 						))}
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
-						<ButtonFormat label={target.alt ? `Alt text: ${target.alt}` : "Add alt text"} isActive={Boolean(target.alt)} onClick={editAlt}>
+						<ButtonFormat label={target.href ? `Link: ${target.href}` : "Add link"} isActive={Boolean(target.href)} onClick={() => edit("link")}>
+							<Link />
+						</ButtonFormat>
+						<ButtonFormat label={target.alt ? `Alt text: ${target.alt}` : "Add alt text"} isActive={Boolean(target.alt)} onClick={() => edit("alt")}>
 							<span className="text-xs font-semibold">Alt</span>
 						</ButtonFormat>
 						<ButtonFormat label="Delete image" onClick={remove}>
@@ -158,7 +171,7 @@ function getTarget(editor, hovered, isFocusInside) {
 	const isPinned = isFocusInside && !editor.isFocused && selected !== null;
 	const pos = isPinned ? selected : (getImagePos(editor.view, hovered) ?? (editor.isFocused ? selected : null));
 	const node = pos === null ? null : doc.nodeAt(pos);
-	return node?.type.name === "image" ? { pos, align: node.attrs.align, alt: node.attrs.alt ?? "" } : null;
+	return node?.type.name === "image" ? { pos, align: node.attrs.align, alt: node.attrs.alt ?? "", href: node.attrs.href ?? "" } : null;
 }
 
 function getImagePos(view, element) {

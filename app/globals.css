@@ -766,6 +766,22 @@ html:has([data-campaign-steps]):not(:has([data-sidebar-expanded])) {
   & small p {
     margin: 0;
   }
+  /* Labels and centered text (lib/editor-text-layout.js). */
+  & p[data-label] {
+    margin-bottom: 0.5em;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  & p[data-label] + :is(h1, h2, h3) {
+    margin-top: 0;
+  }
+  & :is(p, h1, h2, h3)[data-align="center"] {
+    text-align: center;
+  }
   & blockquote {
     padding-left: 1em;
     border-left: 2px solid var(--border);
@@ -786,6 +802,11 @@ html:has([data-campaign-steps]):not(:has([data-sidebar-expanded])) {
     border-radius: var(--theme-box-radius, 1rem);
     background: var(--muted);
   }
+  /* A card (lib/callouts.js): the website's card color, with a thin border. */
+  & [data-callout="card"] {
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
   & [data-callout] > :first-child {
     margin-top: 0;
   }
@@ -803,6 +824,10 @@ html:has([data-campaign-steps]):not(:has([data-sidebar-expanded])) {
   }
   & [data-button][data-align="right"] {
     text-align: right;
+  }
+  & [data-button][data-align="full"] > a,
+  &.tiptap [data-button][data-align="full"] > span {
+    display: block;
   }
   & [data-button] > a,
   &.tiptap [data-button] > span {
@@ -966,6 +991,9 @@ html:has([data-campaign-steps]):not(:has([data-sidebar-expanded])) {
   }
   & [data-button][data-align="right"] {
     justify-content: flex-end;
+  }
+  & [data-button][data-align="full"] {
+    display: block;
   }
   & [data-button][data-empty] > span {
     text-align: left;

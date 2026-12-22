@@ -80,12 +80,15 @@ export default function WritingPage() {
 			<h2 id="editor">The editor</h2>
 			<ul>
 				<li>
-					<strong>Formatting</strong>: select text to get bold, italic, strikethrough, a link, two heading sizes and a quote.
+					<strong>Formatting</strong>: select text to get bold, italic, strikethrough, a link, two heading sizes, a quote and Center,
+					which centers the paragraph or heading. Click Center again to put it back on the left.
 				</li>
 				<li>
-					<strong>Slash commands</strong>: type <kbd>/</kbd> on an empty line for text, three heading sizes, bulleted and numbered
-					lists, a quote, a divider, a picture, a <Link href={getHelpHref("writing", "buttons")}>button</Link>, a box, which sets a
-					block apart on a gray background, or <Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Under them,
+					<strong>Slash commands</strong>: type <kbd>/</kbd> on an empty line for text, three heading sizes, a label, which is a
+					small gray line in capitals above a story, like Top jobs or Sponsored, bulleted and numbered lists, a quote, a divider, a
+					picture, a <Link href={getHelpHref("writing", "buttons")}>button</Link>, a box, which sets blocks apart on a gray
+					background, a card, which sets them apart in a white box with a thin border, or{" "}
+					<Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Pick Text to turn a label back into a paragraph. Under them,
 					Personalize has a <Link href={getHelpHref("writing", "sections")}>section for some readers</Link>, then the{" "}
 					<Link href={getHelpHref("writing", "first-name")}>first name and your own fields</Link>, and Add a field to make a new one
 					without leaving the issue. The arrow keys move through the menu. Keep typing after the slash to find any of them, like{" "}
@@ -102,7 +105,7 @@ export default function WritingPage() {
 			</ul>
 			<FigureHelp
 				src="/help/writing/slash-menu.webp"
-				alt="The slash menu under a paragraph: text, three headings, bullets, numbers, a quote, a divider, an image, a button, a box and HTML, then a section and the contact fields, with Add a field."
+				alt="The slash menu under a paragraph: text, three headings, a label, bullets, numbers, a quote, a divider, an image, a button, a box, a card and HTML, then a section and the contact fields, with Add a field."
 				caption="The slash menu"
 			/>
 
@@ -114,8 +117,8 @@ export default function WritingPage() {
 			</p>
 			<p>
 				Drag the handles on a picture&apos;s sides to resize it. Point at it to show its toolbar, inside its top edge (on a touch
-				screen, tap the picture): place it on the left, in the center or on the right, add its alt text, or delete it. Emails and your
-				website keep it where you put it.
+				screen, tap the picture): place it on the left, in the center or on the right, link it, add its alt text, or delete it. Emails
+				and your website keep it where you put it.
 			</p>
 			<FigureHelp
 				src="/help/writing/picture-toolbar.webp"
@@ -127,13 +130,17 @@ export default function WritingPage() {
 				engines reading your website. Click Alt and type it: it saves as you type, and <kbd>Enter</kbd> closes it. The Alt button
 				stays highlighted once a picture has one.
 			</p>
+			<p>
+				To make a picture open a page when readers tap it, like a sponsor&apos;s banner, click the link button and paste the address.
+				It saves as you type, and clearing it removes the link. Its clicks count in your stats like any other link&apos;s.
+			</p>
 
 			<h2 id="buttons">Buttons</h2>
 			<p>
 				Type <kbd>/</kbd> and pick Button to add a link readers can&apos;t miss, like Read the full story or Join the waitlist. Type
 				its text right on the button, press <kbd>Enter</kbd> and paste the link it opens: a web address, or an email address, which
 				opens an email to it. <kbd>Enter</kbd> again goes on below it. While you write on a button, a bar above it shows where it
-				goes, places it on the left, in the center or on the right, and deletes it, which you can{" "}
+				goes, places it on the left, in the center, on the right or across the whole column, and deletes it, which you can{" "}
 				<Link href={getHelpHref("writing", "deleting-blocks")}>undo</Link>. Click its link, or press <kbd>⌘ K</kbd>, to change it.
 				Names and fields work in its text and its link.
 			</p>

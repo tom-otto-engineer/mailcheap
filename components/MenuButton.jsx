@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { BadgeCheck, CornerDownLeft, Link, Mail, Trash2 } from "lucide-react";
+import { BadgeCheck, CornerDownLeft, Link, Mail, RectangleHorizontal, Trash2 } from "lucide-react";
 import ImageFavicon from "@/components/ImageFavicon";
 import { ButtonFormat } from "@/components/MenuFormat";
 import { ALIGNMENTS } from "@/components/MenuImage";
@@ -120,7 +120,7 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 					</form>
 				) : (
 					<>
-						{ALIGNMENTS.map(({ value, label, icon: Icon }) => (
+						{BUTTON_PLACES.map(({ value, label, icon: Icon }) => (
 							<ButtonFormat key={value} label={label} isActive={button?.align === value} onClick={() => change({ align: value })}>
 								<Icon />
 							</ButtonFormat>
@@ -203,3 +203,6 @@ function keepFocus(event) {
 }
 
 const MENU_KEY = "buttonMenu";
+
+// Where a picture can go, and across the column like a banner.
+const BUTTON_PLACES = [...ALIGNMENTS, { value: "full", label: "Full width", icon: RectangleHorizontal }];
